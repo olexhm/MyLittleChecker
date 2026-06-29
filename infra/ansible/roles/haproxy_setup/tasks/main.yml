@@ -1,0 +1,34 @@
+---
+- name: (Debian) import tasks
+  ansible.builtin.import_tasks: debian.yml
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: (Redhat) import tasks
+  ansible.builtin.import_tasks: redhat.yml
+  when: ansible_facts['os_family'] == "RedHat"
+
+- name: Template 'haproxy.conf.j2'
+  ansible.builtin.template:
+    src: "{{ ansible_facts['os_family'] | lower }}-haproxy.cfg.j2"
+    dest: "{{ haproxy_conf }}"
+    owner: root
+    group: root
+    mode: '644'
+  notify: Restart-Enable HAProxy
+
+# - name: Add CMS Configuration
+#   ansible.builtin.lineinfile:
+#     path: "{{ haproxy_conf }}"
+#     insertafter: '# Add CMS specific config here'
+#     line: "{{ item }}"
+#   loop: "{{ cms_haproxy_lines|reverse }}"
+#   notify: Restart-Enable HAproxy
+
+# - name: Add the list of backend servers
+#   ansible.builtin.lineinfile:
+#     path: "{{ haproxy_conf }}"
+#     insertafter: '# Add backend servers here'
+#     line: "     server {{ item }}:{{ http_backend_port }} check"
+#   loop: "{{ backend_servers|reverse }}"
+#   notify: Restart-Enable HAproxy
+...

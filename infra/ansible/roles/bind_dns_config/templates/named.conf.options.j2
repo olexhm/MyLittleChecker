@@ -1,0 +1,46 @@
+options {
+    directory "/var/cache/bind";
+
+    recursion yes;
+
+    allow-query {
+        127.0.0.1;
+        {{ lan_mask }}.0/24;
+        {{ neigh_mask }}.0/24;
+        {{ techni_mask }}/24;
+    };
+
+    allow-recursion {
+        127.0.0.1;
+        {{ lan_mask }}.0/24;
+        {{ neigh_mask }}.0/24;
+        {{ techni_mask }}/24;
+    };
+
+    allow-query-cache {
+        127.0.0.1;
+        {{ lan_mask }}.0/24;
+        {{ neigh_mask }}.0/24;
+        {{ techni_mask }}/24;
+    };
+
+    listen-on {
+        127.0.0.1;
+        {{ lan_mask }}.1;
+        {{ fixed_address }};
+    };
+
+    listen-on-v6 {
+        none;
+    };
+
+    forwarders {
+        {{ dns1 }};
+        {{ dns2 }};
+        {{ neigh_dns }};
+    };
+
+    dnssec-validation no;
+
+    auth-nxdomain no;
+};

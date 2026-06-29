@@ -1,0 +1,204 @@
+@if (message() !== null) {
+  <p
+    class="notice"
+    [class.notice-success]="messageKind() === 'success'"
+    [class.notice-danger]="messageKind() === 'danger'"
+  >
+    {{ message() }}
+  </p>
+}
+
+<section class="section-block">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">RMB</p>
+      <h2>Raw material batches</h2>
+    </div>
+    <form
+      class="filters"
+      [formGroup]="batchFilterForm"
+      (ngSubmit)="applyBatchFilterAsync()"
+      novalidate
+    >
+      <input class="input" type="number" min="1" placeholder="RMSS ID" formControlName="rmssId" />
+      <input class="input" type="search" placeholder="Name" formControlName="nameFound" />
+      <input class="input" type="search" placeholder="Supplier" formControlName="supplierFound" />
+      <label class="check-line compact">
+        <input type="checkbox" formControlName="liberatedOnly" />
+        <span>Liberated</span>
+      </label>
+      <button class="button button-secondary" type="submit" [disabled]="isBusy()">Filter</button>
+    </form>
+  </div>
+
+  <div class="split-grid">
+    <div class="stacked-forms">
+      <form class="edit-panel" [formGroup]="batchForm" (ngSubmit)="saveBatchAsync()" novalidate>
+        <h3>{{ editingBatchId() === null ? 'New batch' : 'Edit batch #' + editingBatchId() }}</h3>
+        <label class="field">
+          <span>Specification</span>
+          <select class="input" formControlName="rmssId">
+            <option [ngValue]="null">Choose RMSS</option>
+            @for (specification of specifications(); track specification.rmssId) {
+              <option [ngValue]="specification.rmssId">
+                #{{ specification.rmssId }} {{ specification.name }}
+              </option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          <span>Name found</span>
+          <input class="input" type="text" formControlName="nameFound" />
+        </label>
+        <label class="field">
+          <span>Supplier found</span>
+          <input class="input" type="text" formControlName="supplierFound" />
+        </label>
+        <label class="field">
+          <span>Part code found</span>
+          <input class="input" type="text" formControlName="supplierPartCodeFound" />
+        </label>
+        <label class="field">
+          <span>CFO found</span>
+          <input class="input" type="number" min="0" formControlName="cfoFound" />
+        </label>
+        <div class="check-grid">
+          <label class="check-line"
+            ><input type="checkbox" formControlName="nirOK" /><span>NIR OK</span></label
+          >
+          <label class="check-line"
+            ><input type="checkbox" formControlName="idIonOK" /><span>Id ion OK</span></label
+          >
+        </div>
+        <div class="form-actions">
+          <button
+            class="button button-primary"
+            type="submit"
+            [disabled]="isBusy() || batchForm.invalid || !canAdmin()"
+          >
+            {{ editingBatchId() === null ? 'Create' : 'Update' }}
+          </button>
+          @if (editingBatchId() !== null) {
+            <button class="button button-ghost" type="button" (click)="cancelBatchEdit()">
+              Cancel
+            </button>
+          }
+        </div>
+      </form>
+
+      <div class="operation-grid">
+        <form
+          class="edit-panel"
+          [formGroup]="consumeForm"
+          (ngSubmit)="consumeRmbAsync()"
+          novalidate
+        >
+          <h3>Consume stock</h3>
+          <label class="field"
+            ><span>Batch ID</span
+            ><input class="input" type="number" min="1" formControlName="batchId"
+          /></label>
+          <label class="field"
+            ><span>Quantity</span
+            ><input class="input" type="number" min="1" formControlName="quantity"
+          /></label>
+          <button
+            class="button button-primary"
+            type="submit"
+            [disabled]="isBusy() || consumeForm.invalid"
+          >
+            Consume
+          </button>
+        </form>
+
+        <form class="edit-panel" [formGroup]="stockForm" (ngSubmit)="adjustStockAsync()" novalidate>
+          <h3>Adjust stock</h3>
+          <label class="field"
+            ><span>Batch ID</span
+            ><input class="input" type="number" min="1" formControlName="batchId"
+          /></label>
+          <label class="field"
+            ><span>New stock</span
+            ><input class="input" type="number" min="1" formControlName="newStock"
+          /></label>
+          <button
+            class="button button-secondary"
+            type="submit"
+            [disabled]="isBusy() || stockForm.invalid || !canAdmin()"
+          >
+            Adjust
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Observed material</th>
+            <th>Status</th>
+            <th>Stock</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (batch of batches(); track batch.batchId) {
+            <tr>
+              <td>{{ batch.batchId }}</td>
+              <td>
+                <strong>{{ batch.nameFound }}</strong>
+                <span>{{ batch.supplierFound }} / {{ batch.supplierPartCodeFound }}</span>
+                <small>RMSS #{{ batch.rmssId }} v{{ batch.vRMSSused }}</small>
+              </td>
+              <td>
+                <span class="status" [class.status-ok]="batch.statusForLiberation">
+                  {{ batch.statusForLiberation ? 'Liberated' : 'Blocked' }}
+                </span>
+                <small
+                  >NIR {{ batch.nirOK ? 'OK' : 'NOK' }} · Id {{ batch.idIonOK ? 'OK' : 'NOK' }} ·
+                  CFO {{ batch.cfoFound ?? 0 }}</small
+                >
+              </td>
+              <td class="stock-cell">
+                <strong>{{ batch.stock }}</strong>
+              </td>
+              <td class="row-actions">
+                <div class="row-action-buttons">
+                  <button
+                    class="button button-ghost"
+                    type="button"
+                    (click)="pickBatchForStock(batch)"
+                  >
+                    Pick
+                  </button>
+                  <button
+                    class="button button-ghost"
+                    type="button"
+                    (click)="editBatch(batch)"
+                    [disabled]="!canAdmin()"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    class="button button-danger"
+                    type="button"
+                    (click)="deleteBatchAsync(batch.batchId)"
+                    [disabled]="isBusy() || !canAdmin()"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="empty-cell">No batches found.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

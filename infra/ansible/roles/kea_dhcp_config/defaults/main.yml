@@ -1,0 +1,6 @@
+---
+# Defaults file for kea_dhcp_config.
+# Values are normally supplied by infra/ansible/host_vars.
+#lan_mask: '192.168.10'
+#local_forward_zone: 'ci.mlc.tff'
+...

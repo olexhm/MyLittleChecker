@@ -1,0 +1,7 @@
+---
+# handlers file for openbao_server
+
+- name: "Restart OpenBao"
+  ansible.builtin.systemd:
+    name: "openbao"
+    state: restarted

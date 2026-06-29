@@ -1,0 +1,9 @@
+---
+# handlers file for ssl_create_cert
+# - name: Restart-Enable Apache
+#   ansible.builtin.service:
+#     name: "{{ apache_service }}"
+#     state: restarted
+#     enabled: true
+#   listen: "Restart-Enable Web Service"
+...

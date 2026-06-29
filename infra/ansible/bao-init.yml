@@ -1,0 +1,19 @@
+---
+- name: Setup OpenBao
+  hosts: openbao_server
+  become: true
+  tasks:
+    - name: Firewalld Install
+      ansible.builtin.include_role:
+        name: firewalld_install
+
+    - name: Open Bao ports
+      ansible.builtin.include_role:
+        name: firewalld_open_ports
+      vars:
+        ports_to_open: "{{ openbao_install_listen_port_to_open }}"
+
+    - name: Install and Setup Openbao
+      ansible.builtin.include_role:
+        name: openbao_install
+...

@@ -1,0 +1,8 @@
+---
+- name: (RedHat) Install required packages
+  ansible.builtin.dnf:
+    name:
+      - parted
+    state: present
+    update_cache: true
+...

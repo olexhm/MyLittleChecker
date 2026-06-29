@@ -1,0 +1,6 @@
+---
+haproxy_service: 'haproxy.service'
+ssl_path: '/etc/ssl'
+haproxy_template: debian-haproxy.cfg.j2
+haproxy_conf: '/etc/haproxy/haproxy.cfg'
+...

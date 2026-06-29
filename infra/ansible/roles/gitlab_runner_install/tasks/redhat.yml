@@ -1,0 +1,27 @@
+---
+- name: (Redhat) Install required packages
+  ansible.builtin.dnf:
+    name:
+      - curl
+      - wget
+      - git
+    update_cache: true
+    state: present
+
+- name: (Redhat) Install Gitlab-Runner repo
+  ansible.builtin.shell:
+    cmd: curl -L "https://packages.gitlab.com/install/repositories/runner/gitlab-runner/script.rpm.sh" | bash
+
+- name: (Redhat) Install Gitlab-Runner
+  ansible.builtin.dnf:
+    name:
+      - gitlab-runner
+    update_cache: true
+    state: present
+
+- name: (Redhat) Start and Enable gitlab-runner.service
+  ansible.builtin.service:
+    name: gitlab-runner
+    state: started
+    enabled: true
+...

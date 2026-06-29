@@ -1,0 +1,11 @@
+---
+os_ports:
+  - "{{ ansible_port }}/tcp"
+ssh_user: "{{ ansible_user }}"
+ssh_group: 'sshusers'
+registry_hostname: 'mlc-dev-registry.ci.mlc.tff'
+registry_port: '5000'
+
+
+floating_ip: 192.168.20.10
+...

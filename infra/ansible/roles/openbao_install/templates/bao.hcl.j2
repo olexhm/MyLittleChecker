@@ -1,0 +1,19 @@
+# Fichier de configuration généré automatiquement par Ansible.
+# Ne pas modifier manuellement sous peine de surécriture.
+
+storage "raft" {
+  path    = "{{ openbao_data_dir }}"
+  node_id = "{{ openbao_raft_node_id }}"
+}
+
+listener "tcp" {
+  address     = "{{ openbao_listen_address }}:{{ openbao_listen_port | int }}"
+  
+  {% if openbao_disable_tls | bool %}
+  tls_disable = "1"
+  {% else %}
+  tls_disable = "0"
+  tls_cert_file = "{{ openbao_config_dir }}/certs/bao.crt"
+  tls_key_file  = "{{ openbao_config_dir }}/certs/bao.key"
+  {% endif %}
+}

@@ -1,0 +1,4 @@
+---
+admin_group: 'wheel'
+ssh_service: 'sshd.service'
+...

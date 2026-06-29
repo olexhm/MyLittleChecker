@@ -1,0 +1,57 @@
+devices:
+  - type: qemu
+    id: 21201
+    name: mlc-dev-registry
+    pool: mlc-dev-cicd
+    template: qemu-debian13
+
+    builder_node: pve228
+    host_node: pve228
+    migration_storage: local-lvm
+
+    cores: 2
+    memory_mb: 2048
+    bridge: vmbr10
+    ansible_user: ansible
+    ssh_port: 22
+    additional_disk:
+      size: 50G
+      storage: local-lvm
+    proxy_jump: "ansible@10.2.51.121"
+
+  - type: qemu
+    id: 21301
+    name: mlc-dev-gitlab
+    pool: mlc-dev-cicd
+    template: qemu-debian13
+
+    builder_node: pve228
+    host_node: pve228
+    migration_storage: local-lvm
+
+    cores: 4
+    memory_mb: 10240
+    bridge: vmbr10
+    ansible_user: ansible
+    ssh_port: 22
+    proxy_jump: "ansible@10.2.51.121"
+
+  - type: qemu
+    id: 21302
+    name: mlc-dev-runner
+    pool: mlc-dev-cicd
+    template: qemu-debian13
+
+    builder_node: pve228
+    host_node: pve228
+    migration_storage: local-lvm
+
+    cores: 2
+    memory_mb: 8192
+    bridge: vmbr10
+    ansible_user: ansible
+    ssh_port: 22
+    additional_disk:
+      size: 50G
+      storage: local-lvm
+    proxy_jump: "ansible@10.2.51.121"

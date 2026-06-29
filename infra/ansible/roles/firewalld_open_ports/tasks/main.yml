@@ -1,0 +1,10 @@
+---
+# tasks file
+- name: Open firewalld ports
+  ansible.posix.firewalld:
+    port: "{{ item }}"
+    state: enabled
+    immediate: true
+    permanent: true
+  loop: "{{ ports_to_open }}"
+...

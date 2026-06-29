@@ -1,0 +1,153 @@
+devices:
+  - type: qemu
+    id: 22201
+    name: mlc-dev-haproxy1
+    pool: mlc-dev-deploy
+    template: qemu-debian13
+
+    builder_node: pve228
+    host_node: pve228
+    migration_storage: local-lvm
+
+    cores: 2
+    memory_mb: 2048
+    bridge: vmbr20
+    ansible_user: ansible
+    ssh_port: 22
+    proxy_jump: "ansible@10.2.51.122"
+
+  - type: qemu
+    id: 22202
+    name: mlc-dev-haproxy2
+    pool: mlc-dev-deploy
+    template: qemu-debian13
+
+    builder_node: pve228
+    host_node: pve228
+    migration_storage: local-lvm
+
+    cores: 2
+    memory_mb: 2048
+    bridge: vmbr20
+    ansible_user: ansible
+    ssh_port: 22
+    proxy_jump: "ansible@10.2.51.122"
+
+  - type: qemu
+    id: 22301
+    name: mlc-dev-manager1
+    pool: mlc-dev-deploy
+    template: qemu-debian13
+
+    builder_node: pve228
+    host_node: pve228
+    migration_storage: local-lvm
+
+    cores: 2
+    memory_mb: 2048
+    bridge: vmbr20
+    ansible_user: ansible
+    ssh_port: 22
+    proxy_jump: "ansible@10.2.51.122"
+
+  - type: qemu
+    id: 22302
+    name: mlc-dev-worker1
+    pool: mlc-dev-deploy
+    template: qemu-debian13
+
+    builder_node: pve228
+    host_node: pve228
+    migration_storage: local-lvm
+
+    cores: 2
+    memory_mb: 2048
+    bridge: vmbr20
+    ansible_user: ansible
+    ssh_port: 22
+    proxy_jump: "ansible@10.2.51.122"
+
+  - type: qemu
+    id: 22303
+    name: mlc-dev-worker2
+    pool: mlc-dev-deploy
+    template: qemu-debian13
+
+    builder_node: pve228
+    host_node: pve228
+    migration_storage: local-lvm
+
+    cores: 2
+    memory_mb: 2048
+    bridge: vmbr20
+    ansible_user: ansible
+    ssh_port: 22
+    proxy_jump: "ansible@10.2.51.122"
+
+  - type: qemu
+    id: 22401
+    name: mlc-dev-db1
+    pool: mlc-dev-deploy
+    template: qemu-debian13
+
+    builder_node: pve228
+    host_node: pve228
+    migration_storage: local-lvm
+
+    cores: 2
+    memory_mb: 2048
+    bridge: vmbr20
+    ansible_user: ansible
+    ssh_port: 22
+    proxy_jump: "ansible@10.2.51.122"
+
+  - type: qemu
+    id: 22402
+    name: mlc-dev-db2
+    pool: mlc-dev-deploy
+    template: qemu-debian13
+
+    builder_node: pve228
+    host_node: pve228
+    migration_storage: local-lvm
+
+    cores: 2
+    memory_mb: 2048
+    bridge: vmbr20
+    ansible_user: ansible
+    ssh_port: 22
+    proxy_jump: "ansible@10.2.51.122"
+
+  - type: qemu
+    id: 22501
+    name: mlc-dev-watcher
+    pool: mlc-dev-deploy
+    template: qemu-debian13
+
+    builder_node: pve228
+    host_node: pve228
+    migration_storage: local-lvm
+
+    cores: 2
+    memory_mb: 2048
+    bridge: vmbr20
+    ansible_user: ansible
+    ssh_port: 22
+    proxy_jump: "ansible@10.2.51.122"
+
+  - type: qemu
+    id: 22601
+    name: mlc-dev-guardian
+    pool: mlc-dev-deploy
+    template: qemu-debian13
+
+    builder_node: pve228
+    host_node: pve228
+    migration_storage: local-lvm
+
+    cores: 2
+    memory_mb: 2048
+    bridge: vmbr20
+    ansible_user: ansible
+    ssh_port: 22
+    proxy_jump: "ansible@10.2.51.122"

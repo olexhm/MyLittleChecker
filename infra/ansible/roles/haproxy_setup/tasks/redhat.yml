@@ -1,0 +1,25 @@
+---
+- name: (RedHat) Include variables
+  ansible.builtin.include_vars:
+    file: redhat.yml
+
+- name: (Redhat) Generate SSL certificate bundle
+  ansible.builtin.shell:
+    cmd: "cat {{ ssl_path }}/private/{{ server_name }}.key {{ ssl_path }}/certs/{{ server_name }}.crt > {{ ssl_path }}/{{ haproxy_bundle_crt }}"
+  notify: Restart-Enable Haproxy
+
+- name: (RedHat) Install HAproxy
+  ansible.builtin.dnf:
+    name:
+      - haproxy
+      - python3-cryptography
+    state: present
+    update_cache: true
+  # notify: Restart-Enable HAproxy
+
+# - name: (RedHat) Start-Enable HAproxy
+#   ansible.builtin.service:
+#     name: "{{ haproxy_service }}"
+#     state: started
+#     enabled: true
+...

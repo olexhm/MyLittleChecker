@@ -1,0 +1,34 @@
+---
+- name: (Debian) Include variables
+  ansible.builtin.include_vars:
+    file: debian.yml
+
+- name: (Debian) Install HAProxy
+  ansible.builtin.apt:
+    name:
+      - haproxy
+      - python3-openssl
+    state: present
+    update_cache: true
+  notify: Restart-Enable HAProxy
+
+- name: (Debian) Generate SSl certificate 'bundle'
+  ansible.builtin.shell:
+    cmd: "cat {{ ssl_path }}/private/{{ server_name }}.key {{ ssl_path }}/certs/{{ server_name }}.crt > {{ ssl_path }}/certs/{{ haproxy_bundle_crt }}"
+  notify: Restart-Enable HAProxy
+
+- name: Copy HAProxy watchdog script
+  ansible.builtin.copy:
+    src: hapr-restart.sh
+    dest: /home/ansible/hapr-restart.sh
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Create cron job on running the script every 5 minutes
+  ansible.builtin.cron:
+    name: "Check HAProxy health"
+    user: root
+    minute: "*/2"
+    job: "/home/ansible/hapr-restart.sh >> /var/log/hapr-restart.log 2>&1"
+...

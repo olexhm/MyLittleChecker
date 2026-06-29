@@ -1,0 +1,210 @@
+---
+x-jwt-environment: &jwt-environment
+  Jwt__Issuer: MyLittleChecker
+  Jwt__Audience: MyLittleCheckerClient
+
+networks:
+  mlrm_stack_net:
+    driver: overlay
+    attachable: true
+    name: mlrm_stack_net
+
+services:
+  traefik:
+    image: traefik:v3.7
+
+    networks:
+      - mlrm_stack_net
+
+    ports:
+      - target: 80
+        published: 80
+        protocol: tcp
+        mode: host
+
+      - target: 8080
+        published: 8082
+        protocol: tcp
+        mode: host
+
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+    command:
+      - "--entrypoints.web.address=:80"
+      - "--providers.swarm=true"
+      - "--providers.swarm.endpoint=unix:///var/run/docker.sock"
+      - "--providers.swarm.watch=true"
+      - "--providers.swarm.exposedbydefault=false"
+      - "--providers.swarm.network=mlrm_stack_net"
+      - "--api.dashboard=true"
+      - "--api.insecure=true"
+      - "--log.level=DEBUG"
+      - "--accesslog=true"
+      - "--metrics.prometheus=true"
+
+    deploy:
+      placement:
+        constraints:
+          - node.role == manager
+
+      labels:
+        - "traefik.enable=true"
+
+        - "traefik.http.routers.dashboard.rule=Host(`dashboard.swarm.localhost`)"
+        - "traefik.http.routers.dashboard.entrypoints=web"
+        - "traefik.http.routers.dashboard.service=api@internal"
+        - "traefik.http.routers.dashboard.tls=false"
+
+        - "traefik.http.middlewares.dashboard-auth.basicauth.users=tux:password/"
+        - "traefik.http.routers.dashboard.middlewares=dashboard-auth@swarm"
+
+        - "traefik.http.services.traefik.loadbalancer.server.port=8080"
+
+  auth-api:
+    image: mlc-dev-registry.ci.mlc.tff:5000/auth-service:v1
+
+    environment:
+      <<: *jwt-environment
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+
+      DB_HOST: mlc-dev-db2.cd.mlc.tff
+      DB_PORT: "5432"
+      DB_NAME: login_logic
+      DB_USER: tux
+
+      JWT_KEY_FILE: /run/secrets/auth_api_jwt_key
+      DB_PASSWORD_FILE: /run/secrets/auth_api_db_password
+
+    secrets:
+      - source: auth_api_jwt_key
+        target: auth_api_jwt_key
+
+      - source: auth_api_db_password
+        target: auth_api_db_password
+
+    networks:
+      - mlrm_stack_net
+
+    ports:
+      - target: 8080
+        published: 18080
+        protocol: tcp
+        mode: ingress
+
+    deploy:
+      replicas: 1
+
+      restart_policy:
+        condition: on-failure
+
+      placement:
+        constraints:
+          - node.role == worker
+
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.auth-api.rule=PathPrefix(`/api/auth`)"
+        - "traefik.http.routers.auth-api.entrypoints=web"
+        - "traefik.http.services.auth-api.loadbalancer.server.port=8080"
+        - "traefik.http.routers.auth-api.priority=100"
+
+  business-api:
+    image: mlc-dev-registry.ci.mlc.tff:5000/ml-rm-checker:v1
+
+    environment:
+      <<: *jwt-environment
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+
+      DB_HOST: mlc-dev-db1.cd.mlc.tff
+      DB_PORT: "5432"
+      DB_NAME: buisness_logic
+      DB_USER: tux
+
+      JWT_KEY_FILE: /run/secrets/business_api_jwt_key
+      DB_PASSWORD_FILE: /run/secrets/business_api_db_password
+
+    secrets:
+      - source: business_api_jwt_key
+        target: business_api_jwt_key
+
+      - source: business_api_db_password
+        target: business_api_db_password
+
+    networks:
+      - mlrm_stack_net
+
+    ports:
+      - target: 8080
+        published: 8083
+        protocol: tcp
+        mode: ingress
+
+    deploy:
+      replicas: 1
+
+      restart_policy:
+        condition: on-failure
+
+      placement:
+        constraints:
+          - node.role == worker
+
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.services.business-api.loadbalancer.server.port=8080"
+        - "traefik.http.routers.business-api.rule=PathPrefix(`/business-api`)"
+        - "traefik.http.routers.business-api.entrypoints=web"
+        - "traefik.http.routers.business-api.service=business-api"
+        - "traefik.http.routers.business-api.middlewares=business-api-strip@swarm,business-api-add-api@swarm"
+        - "traefik.http.routers.business-api.priority=100"
+        - "traefik.http.middlewares.business-api-strip.stripprefix.prefixes=/business-api"
+        - "traefik.http.middlewares.business-api-add-api.addprefix.prefix=/api"
+
+  mlc-front:
+    image: mlc-dev-registry.ci.mlc.tff:5000/mlc-front:v1
+
+    depends_on:
+      - auth-api
+      - business-api
+
+    networks:
+      - mlrm_stack_net
+
+    ports:
+      - target: 8085
+        published: 8085
+        protocol: tcp
+        mode: ingress
+
+    deploy:
+      replicas: 1
+
+      restart_policy:
+        condition: on-failure
+
+      placement:
+        constraints:
+          - node.role == worker
+
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.mlc-front.rule=PathPrefix(`/`)"
+        - "traefik.http.routers.mlc-front.entrypoints=web"
+        - "traefik.http.services.mlc-front.loadbalancer.server.port=80"
+        - "traefik.http.routers.mlc-front.priority=1"
+
+secrets:
+  auth_api_jwt_key:
+    external: true
+
+  auth_api_db_password:
+    external: true
+
+  business_api_jwt_key:
+    external: true
+
+  business_api_db_password:
+    external: true

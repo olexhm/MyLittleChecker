@@ -1,0 +1,27 @@
+---
+server_name: 'tff.linux.lan'
+http_port: '80'
+https_port: '443'
+haproxy_ports:
+  - "{{ http_port }}/tcp"
+  - "{{ https_port }}/tcp"
+  - 8082/tcp
+cms_haproxy_lines:
+  - '   # http-request set-header X-Forwarded-Proto https if {ssl_fc}'
+  - '   # http-request set-header X-Forwarded-Port %[dst_port]'
+backend_servers:
+  - "docker_worker1"
+  - "docker_worker2"
+
+http_backend_port: '30004'
+balance_algorithm: 'roundrobin'
+country_name: 'BE'
+state_or_province_name: 'Liege'
+locality_name: 'Seraing'
+organization_name: 'Technifutur'
+organizational_unit_name: 'DevOps'
+server_admin: 'admin@linux.lan'
+common_name: "{{ server_name }}"
+email_address: "{{ server_admin }}"
+backend_name: 'tff'
+...

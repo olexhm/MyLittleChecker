@@ -1,0 +1,12 @@
+---
+- name: (RedHat) Include variables
+  ansible.builtin.include_vars:
+    file: redhat.yml
+
+- name: (RedHat) Install Apache
+  ansible.builtin.dnf:
+    name:
+      - python3-cryptography
+    state: present
+    update_cache: true
+...

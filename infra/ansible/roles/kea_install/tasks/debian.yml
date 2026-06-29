@@ -1,0 +1,14 @@
+---
+- name: (Debian) Include variables
+  ansible.builtin.include_vars:
+    file: debian.yml
+
+- name: (Debian) Install required Kea DHCP and DDNS packages
+  ansible.builtin.apt:
+    name:
+      - kea-dhcp4-server
+      - kea-dhcp-ddns-server
+      - kea-admin
+    state: present
+    update_cache: true
+...

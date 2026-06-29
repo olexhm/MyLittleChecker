@@ -1,0 +1,23 @@
+---
+# tasks file for docker_install
+- name: (Debian) import Debian tasks
+  ansible.builtin.import_tasks:
+    file: debian.yml
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: (RedHat) import RedHat tasks
+  ansible.builtin.import_tasks:
+    file: redhat.yml
+  when: ansible_facts['os_family'] == "RedHat"
+
+- name: Add 'ansible_user' in the 'docker' group
+  ansible.builtin.user:
+    name: "{{ ansible_user }}"
+    groups: 'docker'
+    append: true
+    state: present
+
+- name: Reset ssh connection to allow user changes
+  ansible.builtin.meta:
+    reset_connection
+...

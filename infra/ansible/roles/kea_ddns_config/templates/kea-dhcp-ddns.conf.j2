@@ -1,0 +1,47 @@
+{
+  "DhcpDdns": {
+    "ip-address": "127.0.0.1",
+    "port": 53001,
+    "dns-server-timeout": 1000,
+    "ncr-protocol": "UDP",
+    "ncr-format": "JSON",
+
+    "tsig-keys": [
+      {
+        "name": "{{ key_name }}.",
+        "algorithm": "HMAC-SHA256",
+        "secret": "{{ secret_key }}"
+      }
+    ],
+
+    "forward-ddns": {
+      "ddns-domains": [
+        {
+          "name": "{{ local_forward_zone }}.",
+          "key-name": "{{ key_name }}.",
+          "dns-servers": [
+            {
+              "ip-address": "127.0.0.1",
+              "port": 53
+            }
+          ]
+        }
+      ]
+    },
+
+    "reverse-ddns": {
+      "ddns-domains": [
+        {
+          "name": "{{ local_reverse_zone }}.in-addr.arpa.",
+          "key-name": "{{ key_name }}.",
+          "dns-servers": [
+            {
+              "ip-address": "127.0.0.1",
+              "port": 53
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

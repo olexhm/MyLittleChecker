@@ -1,0 +1,6 @@
+---
+haproxy_service: 'haproxy.service'
+ssl_path: '/etc/pki/tls'
+haproxy_template: redhat-haproxy.cfg.j2
+haproxy_conf: '/etc/haproxy/haproxy.cfg'
+...

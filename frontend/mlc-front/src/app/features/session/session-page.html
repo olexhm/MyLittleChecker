@@ -1,0 +1,67 @@
+<main class="workspace">
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">My Little Checker</p>
+      <h1>Raw material workspace</h1>
+    </div>
+    <div class="session-card">
+      @if (currentUser(); as user) {
+        <strong>{{ user.email }}</strong>
+      } @else if (session(); as activeSession) {
+        <strong>{{ activeSession.email }}</strong>
+      }
+      <span>{{ formattedRoles() }}</span>
+      <div class="session-actions">
+        <button
+          class="button button-ghost"
+          type="button"
+          (click)="refreshAsync()"
+          [disabled]="isBusy()"
+        >
+          Refresh
+        </button>
+        <button
+          class="button button-danger"
+          type="button"
+          (click)="signOutAsync()"
+          [disabled]="isBusy()"
+        >
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  @if (message() !== null) {
+    <p
+      class="notice"
+      [class.notice-success]="messageKind() === 'success'"
+      [class.notice-danger]="messageKind() === 'danger'"
+    >
+      {{ message() }}
+    </p>
+  }
+
+  <nav class="workspace-nav" aria-label="Workspace pages">
+    <a routerLink="/session/specifications" routerLinkActive="active">Specifications</a>
+    <a routerLink="/session/archived-specifications" routerLinkActive="active">Archive</a>
+    <a routerLink="/session/raw-material-batches" routerLinkActive="active">Batches</a>
+  </nav>
+
+  <section class="summary-grid" aria-label="Workspace summary">
+    <a routerLink="/session/specifications">
+      <span>Specifications</span>
+      <strong>{{ specificationCount() }}</strong>
+    </a>
+    <a routerLink="/session/archived-specifications">
+      <span>Archived RMSS</span>
+      <strong>{{ archivedSpecificationCount() }}</strong>
+    </a>
+    <a routerLink="/session/raw-material-batches">
+      <span>Batches</span>
+      <strong>{{ batchCount() }}</strong>
+    </a>
+  </section>
+
+  <router-outlet />
+</main>

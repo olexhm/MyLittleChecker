@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="compose.yaml" />
+  </Folder>
+  <Project Path="ML_RM_Checker.BLL/ML_RM_Checker.BLL.csproj" />
+  <Project Path="ML_RM_Checker.DAL/ML_RM_Checker.DAL.csproj" />
+  <Project Path="ML_RM_Checker.Tests/ML_RM_Checker.Tests.csproj" />
+  <Project Path="ML_RM_Checker/ML_RM_Checker.csproj" />
+</Solution>

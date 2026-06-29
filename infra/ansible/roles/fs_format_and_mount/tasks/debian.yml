@@ -1,0 +1,8 @@
+---
+- name: (Debian) Install required packages
+  ansible.builtin.apt:
+    name:
+      - parted
+    state: present
+    update_cache: true
+...

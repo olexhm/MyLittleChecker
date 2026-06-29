@@ -1,0 +1,45 @@
+---
+- name: (Debian) Import tasks
+  ansible.builtin.import_tasks: debian.yml
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: (RedHat) Import tasks
+  ansible.builtin.import_tasks: redhat.yml
+  when: ansible_facts['os_family'] == "RedHat"
+
+- name: (All) Add group for ssh connections
+  ansible.builtin.group:
+    name: "{{ ssh_group }}"
+    state: present
+
+- name: (All) Add 'ansible_user' to the 'ssh_group'
+  ansible.builtin.user:
+    name: "{{ ansible_user }}"
+    groups:
+      - "{{ ssh_group }}"
+      - "{{ admin_group }}"
+    append: true
+    state: present
+
+- name: Add 'AllowGroups' in 'sshd_config'
+  ansible.builtin.lineinfile:
+    path: '/etc/ssh/sshd_config'
+    insertafter: '^#PermitRootLogin'
+    line: "AllowGroups {{ ssh_group }}"
+    state: present
+  notify: Restart SSH
+
+- name: Change server hostname
+  ansible.builtin.hostname:
+    name: "{{ inventory_hostname }}"
+    use: systemd
+  notify: Restart networking
+
+- name: Change hosts file
+  ansible.builtin.template:
+    src: hosts.j2
+    dest: /etc/hosts
+    owner: root
+    group: root
+    mode: '0644'
+...

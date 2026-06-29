@@ -1,0 +1,5 @@
+---
+keepalived_interface: 'ens18'
+keepalived_state: 'MASTER' # MASTER / BACKUP
+keepalived_priority: '200' # 200 / 100
+...

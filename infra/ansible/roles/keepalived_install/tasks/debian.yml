@@ -1,0 +1,13 @@
+---
+- name: (Debian) Include variables
+  ansible.builtin.include_vars:
+    file: debian.yml
+
+- name: (Debian) Install Keepalived
+  ansible.builtin.apt:
+    name:
+      - keepalived
+    state: present
+    update_cache: true
+  notify: Restart-Enable Keepalived
+...

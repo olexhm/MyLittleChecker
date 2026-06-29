@@ -1,0 +1,23 @@
+---
+- name: (Debian) Install required packages
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - curl
+      - git
+    update_cache: true
+    state: present
+
+- name: (Debian) Install Gitlab repo
+  ansible.builtin.shell:
+    cmd: curl --location "https://packages.gitlab.com/install/repositories/gitlab/gitlab-ee/script.deb.sh" | bash
+
+- name: (Debian) Install Gitlab server
+  ansible.builtin.apt:
+    name:
+      - gitlab-ee
+    update_cache: true
+    state: present
+  environment:
+    EXTERNAL_URL: "{{ gitlab_external_url }}"
+...

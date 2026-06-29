@@ -1,0 +1,42 @@
+---
+- name: (Debian) Include variables
+  ansible.builtin.include_vars:
+    file: debian.yml
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: (Redhat) Include variables
+  ansible.builtin.include_vars:
+    file: redhat.yml
+  when: ansible_facts['os_family'] == "RedHat"
+
+- name: Create 'registry' container
+  community.docker.docker_container:
+    detach: true
+    published_ports: "{{ registry_port }}:{{ registry_port }}"
+    restart: true
+    restart_policy: 'always'
+    name: registry
+    image: 'registry:3'
+    state: started
+
+# - name: Create 'registry' container
+#   ansible.builtin.command:
+#     cmd: >
+#       docker run -d -p "{{ registry_port }}:{{ registry_port }}"
+#       --restart always --name registry registry:3
+
+- name: Template Docker 'daemon.json' file
+  ansible.builtin.template:
+    src: 'daemon.json.j2'
+    dest: '/etc/docker/daemon.json'
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Restart-Enable Docker
+  ansible.builtin.service:
+    name: "{{ docker_service }}"
+    state: restarted
+    enabled: true
+...
+

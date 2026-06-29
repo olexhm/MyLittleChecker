@@ -1,0 +1,154 @@
+@if (message() !== null) {
+  <p
+    class="notice"
+    [class.notice-success]="messageKind() === 'success'"
+    [class.notice-danger]="messageKind() === 'danger'"
+  >
+    {{ message() }}
+  </p>
+}
+
+<section class="section-block">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">RMSS</p>
+      <h2>Specifications</h2>
+    </div>
+    <form
+      class="filters"
+      [formGroup]="rmssFilterForm"
+      (ngSubmit)="applyRmssFilterAsync()"
+      novalidate
+    >
+      <input class="input" type="number" min="1" placeholder="RMSS ID" formControlName="rmssId" />
+      <input class="input" type="search" placeholder="Name" formControlName="name" />
+      <input class="input" type="search" placeholder="Supplier" formControlName="supplier" />
+      <label class="check-line compact">
+        <input type="checkbox" formControlName="activeOnly" />
+        <span>Active</span>
+      </label>
+      <button class="button button-secondary" type="submit" [disabled]="isBusy()">Filter</button>
+    </form>
+  </div>
+
+  <div class="split-grid">
+    <form class="edit-panel" [formGroup]="rmssForm" (ngSubmit)="saveRmssAsync()" novalidate>
+      <h3>
+        {{
+          editingRmssId() === null ? 'New specification' : 'Edit specification #' + editingRmssId()
+        }}
+      </h3>
+      <label class="field">
+        <span>Name</span>
+        <input class="input" type="text" formControlName="name" />
+      </label>
+      <label class="field">
+        <span>Supplier</span>
+        <input class="input" type="text" formControlName="supplier" />
+      </label>
+      <label class="field">
+        <span>Part code</span>
+        <input class="input" type="text" formControlName="supplierPartCode" />
+      </label>
+      <label class="field">
+        <span>Max CFO</span>
+        <input class="input" type="number" min="0" formControlName="maxCFO" />
+      </label>
+      <div class="check-grid">
+        <label class="check-line"
+          ><input type="checkbox" formControlName="nir" /><span>NIR</span></label
+        >
+        <label class="check-line"
+          ><input type="checkbox" formControlName="idIon" /><span>Id ion</span></label
+        >
+        <label class="check-line"
+          ><input type="checkbox" formControlName="cfoTest" /><span>CFO</span></label
+        >
+        <label class="check-line"
+          ><input type="checkbox" formControlName="inUse" /><span>In use</span></label
+        >
+      </div>
+      <div class="form-actions">
+        <button
+          class="button button-primary"
+          type="submit"
+          [disabled]="isBusy() || rmssForm.invalid || !canAdmin()"
+        >
+          {{ editingRmssId() === null ? 'Create' : 'Update' }}
+        </button>
+        @if (editingRmssId() !== null) {
+          <button class="button button-ghost" type="button" (click)="cancelRmssEdit()">
+            Cancel
+          </button>
+        }
+      </div>
+    </form>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Material</th>
+            <th>Checks</th>
+            <th>Version</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (specification of specifications(); track specification.rmssId) {
+            <tr>
+              <td>{{ specification.rmssId }}</td>
+              <td>
+                <strong>{{ specification.name }}</strong>
+                <span>{{ specification.supplier }} / {{ specification.supplierPartCode }}</span>
+              </td>
+              <td>
+                <span class="tag" [class.tag-on]="specification.nir">NIR</span>
+                <span class="tag" [class.tag-on]="specification.idIon">Id ion</span>
+                <span class="tag" [class.tag-on]="specification.cfOtest"
+                  >CFO {{ specification.maxCFO ?? 0 }}</span
+                >
+              </td>
+              <td>
+                <strong>v{{ specification.vRMSS }}</strong>
+                <span>{{ specification.inUse ? 'Active' : 'Inactive' }}</span>
+              </td>
+              <td class="row-actions">
+                <div class="row-action-buttons">
+                  <button
+                    class="button button-ghost"
+                    type="button"
+                    (click)="createBatchFromRmss(specification)"
+                  >
+                    Batch
+                  </button>
+                  <button
+                    class="button button-ghost"
+                    type="button"
+                    (click)="editRmss(specification)"
+                    [disabled]="!canAdmin()"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    class="button button-danger"
+                    type="button"
+                    (click)="deleteRmssAsync(specification.rmssId)"
+                    [disabled]="isBusy() || !canAdmin()"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="empty-cell">No specifications found.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

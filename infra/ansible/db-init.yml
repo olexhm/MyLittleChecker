@@ -1,0 +1,91 @@
+---
+- name: Initialize Postgres for Business DB
+  hosts: mlc-dev-db1
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read password from OpenBao
+      ansible.builtin.set_fact:
+        postgresql_admin_password: >-
+          {{
+            lookup(
+              'community.hashi_vault.hashi_vault',
+              'secret=kv/data/secret/business-api:postgres_password '
+              ~ 'auth_method=approle '
+              ~ 'role_id=' ~ bao_role_id ~ ' '
+              ~ 'secret_id=' ~ bao_secret_id ~ ' '
+              ~ 'url=https://192.168.20.116:8200 '
+              ~ 'validate_certs=false'
+            )
+          }}
+
+    - name: Read password from OpenBao
+      ansible.builtin.set_fact:
+        database_password: >-
+          {{
+            lookup(
+              'community.hashi_vault.hashi_vault',
+              'secret=kv/data/secret/business-api:db_password '
+              ~ 'auth_method=approle '
+              ~ 'role_id=' ~ bao_role_id ~ ' '
+              ~ 'secret_id=' ~ bao_secret_id ~ ' '
+              ~ 'url=https://192.168.20.116:8200 '
+              ~ 'validate_certs=false'
+            )
+          }}
+
+    - name: Install PostgreSQL
+      ansible.builtin.include_role:
+        name: postgres_install
+
+    - name: Open 'postgres' ports
+      ansible.builtin.include_role:
+        name: firewalld_open_ports
+      vars:
+        ports_to_open: "{{ postgresql_ports }}"
+
+- name: Initialize Postgres for Auth DB
+  hosts: mlc-dev-db2
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read password from OpenBao
+      ansible.builtin.set_fact:
+        postgresql_admin_password: >-
+          {{
+            lookup(
+              'community.hashi_vault.hashi_vault',
+              'secret=kv/data/secret/auth-api:postgres_password '
+              ~ 'auth_method=approle '
+              ~ 'role_id=' ~ bao_role_id ~ ' '
+              ~ 'secret_id=' ~ bao_secret_id ~ ' '
+              ~ 'url=https://192.168.20.116:8200 '
+              ~ 'validate_certs=false'
+            )
+          }}
+
+    - name: Read password from OpenBao
+      ansible.builtin.set_fact:
+        database_password: >-
+          {{
+            lookup(
+              'community.hashi_vault.hashi_vault',
+              'secret=kv/data/secret/auth-api:db_password '
+              ~ 'auth_method=approle '
+              ~ 'role_id=' ~ bao_role_id ~ ' '
+              ~ 'secret_id=' ~ bao_secret_id ~ ' '
+              ~ 'url=https://192.168.20.116:8200 '
+              ~ 'validate_certs=false'
+            )
+          }}
+
+    - name: Install PostgreSQL
+      ansible.builtin.include_role:
+        name: postgres_install
+
+    - name: Open 'postgres' ports
+      ansible.builtin.include_role:
+        name: firewalld_open_ports
+      vars:
+        ports_to_open: "{{ postgresql_ports }}"
+...

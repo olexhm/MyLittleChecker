@@ -1,0 +1,4 @@
+---
+keepalived_service: 'keepalived.service'
+keepalived_conf: '/etc/keepalived/keepalived.conf'
+...

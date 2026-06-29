@@ -1,0 +1,40 @@
+---
+- name: Gateway setup
+  hosts: gateways
+  become: true
+  tasks:
+    - name: Push Kea DHCP config
+      ansible.builtin.include_role:
+        name: kea_dhcp_config
+
+    - name: Push BIND DNS config
+      ansible.builtin.include_role:
+        name: bind_dns_config
+
+    - name: Push Kea DDNS config
+      ansible.builtin.include_role:
+        name: kea_ddns_config
+
+- name: Cron jobs
+  hosts: mlc-dev-gateway1
+  become: true
+  tasks:
+    - name: Push iptables for gitlab cron job
+      ansible.builtin.include_role:
+        name: push_cron_jobs
+
+- name: Configure iptables DNAT rules for the website port forwarding
+  hosts: mlc-dev-gateway2
+  become: true
+  tasks:
+    - name: Forward port 443 to the Website
+      ansible.builtin.iptables:
+        table: nat
+        chain: PREROUTING
+        in_interface: ens18
+        protocol: tcp
+        destination_port: '443'
+        jump: DNAT
+        to_destination: "{{ floating_ip }}:443"
+        action: append
+...

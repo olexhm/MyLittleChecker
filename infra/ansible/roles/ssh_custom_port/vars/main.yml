@@ -1,0 +1,4 @@
+---
+#main de vars
+ssh_service: 'ssh.service'
+...

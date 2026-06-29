@@ -1,0 +1,113 @@
+.obsidian/
+
+.ansible/
+
+# =========================
+# 🔧 .NET build artifacts
+# =========================
+
+**/bin/
+**/obj/
+**/out/
+
+# Logs
+
+*.log
+
+# User-specific files
+
+*.user
+*.userosscache
+*.suo
+
+# Rider / JetBrains
+
+.idea/
+*.sln.iml
+
+# VS Code
+
+.vscode/
+
+# =========================
+# 📦 NuGet
+# =========================
+
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+
+# =========================
+# 🔐 Secrets / config
+# =========================
+
+**/appsettings.Development.json
+**/appsettings.*.local.json
+.env
+.env.*
+
+# Keep base config
+
+!**/appsettings.json
+
+# =========================
+# 🐳 Docker
+# =========================
+
+docker-compose.override.yml
+*.dockerignore
+!backend/auth-service/.dockerignore
+!backend/business-service/.dockerignore
+
+# Optional: if you generate local volumes
+
+**/data/
+**/postgres-data/
+
+# =========================
+# 🧪 Test results
+# =========================
+
+TestResults/
+*.trx
+*.coverage
+coverage/
+
+# =========================
+# 🧰 OS files
+# =========================
+
+.DS_Store
+Thumbs.db
+
+# =========================
+# 🧱 EF Core
+# =========================
+
+# Keep migrations tracked
+
+# DO NOT ignore migrations if you use them
+
+# =========================
+# 📂 Frontend (placeholder future)
+# =========================
+
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+
+# =========================
+# 🧱 Infrastructure (future IaC)
+# =========================
+
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# =========================
+# 🧹 Misc
+# =========================
+
+*.swp
+*~

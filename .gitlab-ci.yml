@@ -1,0 +1,267 @@
+---
+stages:
+  - source_scan
+  - image_build
+  - image_scan
+  - image_push
+  - image_pull
+  - stack_secrets
+  - stack_deploy
+
+variables:
+  REGISTRY: "mlc-dev-registry.ci.mlc.tff:5000"
+  IMAGE_TAG: "v1"
+  SWARM_MANAGER: "mlc-dev-manager1.cd.mlc.tff"
+  WATCHER_HOST: "mlc-dev-watcher.cd.mlc.tff"
+  DOCKER_BUILDKIT: "1"
+
+trivy_fs:
+  stage: source_scan
+  script:
+    - trivy fs --scanners vuln,secret,misconfig .
+  allow_failure: false
+
+docker_build:
+  stage: image_build
+
+  parallel:
+    matrix:
+      - IMAGE_NAME: "auth-service"
+        DOCKERFILE: "backend/auth-service/Dockerfile"
+        CONTEXT: "backend/auth-service"
+        BUILD_CONTEXT_ARGS: ""
+
+      - IMAGE_NAME: "ml-rm-checker"
+        DOCKERFILE: "backend/business-service/Dockerfile"
+        CONTEXT: "backend/business-service"
+        BUILD_CONTEXT_ARGS: "--build-context auth-service=backend/auth-service"
+
+      - IMAGE_NAME: "mlc-front"
+        DOCKERFILE: "frontend/mlc-front/Dockerfile"
+        CONTEXT: "frontend/mlc-front"
+        BUILD_CONTEXT_ARGS: ""
+
+  script:
+    - docker build ${BUILD_CONTEXT_ARGS:-} -f "$DOCKERFILE" -t "$REGISTRY/$IMAGE_NAME:$IMAGE_TAG" "$CONTEXT"
+
+trivy_image:
+  stage: image_scan
+
+  needs:
+    - docker_build
+
+  parallel:
+    matrix:
+      - IMAGE_NAME: "auth-service"
+      - IMAGE_NAME: "ml-rm-checker"
+      - IMAGE_NAME: "mlc-front"
+
+  script:
+    - >
+      trivy image
+      --severity CRITICAL
+      --exit-code 1
+      "$REGISTRY/$IMAGE_NAME:$IMAGE_TAG"
+
+  allow_failure: false
+
+docker_push:
+  stage: image_push
+
+  needs:
+    - trivy_image
+
+  parallel:
+    matrix:
+      - IMAGE_NAME: "auth-service"
+      - IMAGE_NAME: "ml-rm-checker"
+      - IMAGE_NAME: "mlc-front"
+
+  script:
+    - docker push "$REGISTRY/$IMAGE_NAME:$IMAGE_TAG"
+
+docker_pull:
+  stage: image_pull
+
+  needs:
+    - docker_push
+
+  parallel:
+    matrix:
+      - HOST:
+          - "mlc-dev-manager1.cd.mlc.tff"
+          - "mlc-dev-worker1.cd.mlc.tff"
+          - "mlc-dev-worker2.cd.mlc.tff"
+        IMAGE_NAME:
+          - "auth-service"
+          - "ml-rm-checker"
+          - "mlc-front"
+
+  script:
+    - >
+      ssh ansible@"$HOST"
+      "docker image pull $REGISTRY/$IMAGE_NAME:$IMAGE_TAG"
+
+app_swarm_secrets:
+  stage: stack_secrets
+
+  needs:
+    - docker_pull
+
+  resource_group: mlrm_stack
+
+  script:
+    - export BAO_ADDR="$BAO_ADDR"
+    - export BAO_SKIP_VERIFY=true
+
+    - >
+      export BAO_TOKEN=$(bao write -field=token
+      auth/approle/login
+      role_id="$BAO_ROLE_ID"
+      secret_id="$BAO_SECRET_ID")
+
+    - echo "Reading application secrets from OpenBao..."
+
+    - AUTH_POSTGRES_PASSWORD=$(bao kv get -field=postgres_password kv/secret/auth-api)
+    - AUTH_DB_PASSWORD=$(bao kv get -field=db_password kv/secret/auth-api)
+    - AUTH_JWT_KEY=$(bao kv get -field=jwt_key kv/secret/auth-api)
+
+    - BUSINESS_POSTGRES_PASSWORD=$(bao kv get -field=postgres_password kv/secret/business-api)
+    - BUSINESS_DB_PASSWORD=$(bao kv get -field=db_password kv/secret/business-api)
+    - BUSINESS_JWT_KEY="$AUTH_JWT_KEY"
+
+    - |
+      ssh ansible@"$SWARM_MANAGER" '
+        set -e
+
+        docker stack rm mlrm_stack 2>/dev/null || true
+
+        for i in $(seq 1 60); do
+          if [ -z "$(docker service ls --filter label=com.docker.stack.namespace=mlrm_stack -q)" ]; then
+            break
+          fi
+
+          sleep 2
+        done
+
+        if [ -n "$(docker service ls --filter label=com.docker.stack.namespace=mlrm_stack -q)" ]; then
+          echo "Timed out waiting for mlrm_stack services to be removed" >&2
+          exit 1
+        fi
+
+        docker secret rm auth_api_postgres_password 2>/dev/null || true
+        docker secret rm auth_api_db_password 2>/dev/null || true
+        docker secret rm auth_api_jwt_key 2>/dev/null || true
+
+        docker secret rm business_api_postgres_password 2>/dev/null || true
+        docker secret rm business_api_db_password 2>/dev/null || true
+        docker secret rm business_api_jwt_key 2>/dev/null || true
+      '
+
+    - printf '%s' "$AUTH_POSTGRES_PASSWORD" | ssh ansible@"$SWARM_MANAGER" "docker secret create auth_api_postgres_password -"
+    - printf '%s' "$AUTH_DB_PASSWORD" | ssh ansible@"$SWARM_MANAGER" "docker secret create auth_api_db_password -"
+    - printf '%s' "$AUTH_JWT_KEY" | ssh ansible@"$SWARM_MANAGER" "docker secret create auth_api_jwt_key -"
+
+    - printf '%s' "$BUSINESS_POSTGRES_PASSWORD" | ssh ansible@"$SWARM_MANAGER" "docker secret create business_api_postgres_password -"
+    - printf '%s' "$BUSINESS_DB_PASSWORD" | ssh ansible@"$SWARM_MANAGER" "docker secret create business_api_db_password -"
+    - printf '%s' "$BUSINESS_JWT_KEY" | ssh ansible@"$SWARM_MANAGER" "docker secret create business_api_jwt_key -"
+
+app_swarm_deploy:
+  stage: stack_deploy
+
+  needs:
+    - app_swarm_secrets
+
+  resource_group: mlrm_stack
+
+  script:
+    - >
+      ssh ansible@"$SWARM_MANAGER"
+      "docker stack deploy -c - mlrm_stack"
+      < docker-compose.swarm.yml
+
+watcher_swarm_secrets:
+  stage: stack_secrets
+
+  resource_group: mlrm_watcher
+
+  script:
+    - export BAO_ADDR="$BAO_ADDR"
+    - export BAO_SKIP_VERIFY=true
+
+    - echo "Logging into OpenBao..."
+
+    - >
+      export BAO_TOKEN=$(bao write -field=token
+      auth/approle/login
+      role_id="$BAO_ROLE_ID"
+      secret_id="$BAO_SECRET_ID")
+
+    - echo "Reading monitoring secrets from OpenBao..."
+
+    - GRAFANA_ADMIN_USER=$(bao kv get -field=admin_user kv/secret/monitoring/grafana)
+    - GRAFANA_ADMIN_PASSWORD=$(bao kv get -field=admin_password kv/secret/monitoring/grafana)
+
+    - AUTH_DB_PASSWORD=$(bao kv get -field=db_password kv/secret/auth-api)
+    - BUSINESS_DB_PASSWORD=$(bao kv get -field=db_password kv/secret/business-api)
+
+    - |
+      ssh ansible@"$WATCHER_HOST" "
+        set -e
+
+        SWARM_STATE=\$(docker info --format '{{.Swarm.LocalNodeState}}')
+
+        if [ \"\$SWARM_STATE\" != active ]; then
+          docker swarm init --advertise-addr \"$WATCHER_HOST\"
+        fi
+      "
+
+    - >
+      ssh ansible@"$WATCHER_HOST" '
+        set -e
+
+        docker stack rm mlc_monitoring 2>/dev/null || true
+
+        for i in $(seq 1 60); do
+          if [ -z "$(docker service ls --filter label=com.docker.stack.namespace=mlc_monitoring -q)" ]; then
+            break
+          fi
+
+          sleep 2
+        done
+
+        if [ -n "$(docker service ls --filter label=com.docker.stack.namespace=mlc_monitoring -q)" ]; then
+          echo "Timed out waiting for mlc_monitoring services to be removed" >&2
+          exit 1
+        fi
+
+        docker secret rm monitoring_grafana_admin_user 2>/dev/null || true
+        docker secret rm monitoring_grafana_admin_password 2>/dev/null || true
+        docker secret rm monitoring_auth_db_password 2>/dev/null || true
+        docker secret rm monitoring_business_db_password 2>/dev/null || true
+
+        docker config rm monitoring_prometheus_config 2>/dev/null || true
+        docker config rm monitoring_grafana_datasource 2>/dev/null || true
+      '
+
+    - printf '%s' "$GRAFANA_ADMIN_USER" | ssh ansible@"$WATCHER_HOST" "docker secret create monitoring_grafana_admin_user -"
+    - printf '%s' "$GRAFANA_ADMIN_PASSWORD" | ssh ansible@"$WATCHER_HOST" "docker secret create monitoring_grafana_admin_password -"
+    - printf '%s' "$AUTH_DB_PASSWORD" | ssh ansible@"$WATCHER_HOST" "docker secret create monitoring_auth_db_password -"
+    - printf '%s' "$BUSINESS_DB_PASSWORD" | ssh ansible@"$WATCHER_HOST" "docker secret create monitoring_business_db_password -"
+
+    - ssh ansible@"$WATCHER_HOST" "docker config create monitoring_prometheus_config -" < prometheus/prometheus.yml
+    - ssh ansible@"$WATCHER_HOST" "docker config create monitoring_grafana_datasource -" < grafana/datasource.yml
+
+watcher_swarm_deploy:
+  stage: stack_deploy
+
+  needs:
+    - watcher_swarm_secrets
+
+  resource_group: mlrm_watcher
+
+  script:
+    - >
+      ssh ansible@"$WATCHER_HOST"
+      "docker stack deploy -c - mlc_monitoring"
+      < docker-compose-watcher.yml

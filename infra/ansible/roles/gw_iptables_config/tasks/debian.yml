@@ -1,0 +1,45 @@
+---
+- name: Install iptables and persistent tools (Debian/Ubuntu)
+  ansible.builtin.apt:
+    name:
+      - iptables
+      - iptables-persistent
+    state: present
+    update_cache: true
+
+- name: Enable IPv4 forwarding in sysctl
+  ansible.posix.sysctl:
+    name: net.ipv4.ip_forward
+    value: '1'
+    sysctl_set: true
+    state: present
+    reload: true
+
+- name: Configure NAT Masquerade on ens18
+  ansible.builtin.iptables:
+    table: nat
+    chain: POSTROUTING
+    out_interface: ens18
+    jump: MASQUERADE
+    comment: Masquerade outbound traffic
+  notify: Save iptables rules
+
+- name: Allow FORWARD from ens19 to ens18
+  ansible.builtin.iptables:
+    chain: FORWARD
+    in_interface: ens19
+    out_interface: ens18
+    jump: ACCEPT
+    comment: Allow internal to external
+  notify: Save iptables rules
+
+- name: Allow FORWARD for RELATED and ESTABLISHED states
+  ansible.builtin.iptables:
+    chain: FORWARD
+    in_interface: ens18
+    out_interface: ens19
+    ctstate: [RELATED, ESTABLISHED]
+    jump: ACCEPT
+    comment: Allow return traffic
+  notify: Save iptables rules
+...

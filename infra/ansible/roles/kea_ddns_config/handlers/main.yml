@@ -1,0 +1,16 @@
+---
+#- name: Restart Kea DHCP
+#  ansible.builtin.service:
+#    name: kea-dhcp4-server
+#    state: restarted
+
+- name: Restart Kea DDNS
+  ansible.builtin.service:
+    name: kea-dhcp-ddns-server
+    state: restarted
+
+- name: Restart BIND9
+  ansible.builtin.service:
+    name: bind9
+    state: restarted
+...

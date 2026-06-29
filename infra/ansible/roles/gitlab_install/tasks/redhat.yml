@@ -1,0 +1,29 @@
+---
+- name: (Redhat) Install required packages
+  ansible.builtin.dnf:
+    name:
+      - curl
+      - wget
+      - git
+    update_cache: true
+    state: present
+
+- name: (Redhat) Install Gitlab repo
+  ansible.builtin.shell:
+    cmd: curl --location "https://packages.gitlab.com/install/repositories/gitlab/gitlab-ee/script.rpm.sh" | bash
+
+- name: (Redhat) Install Gitlab server
+  ansible.builtin.dnf:
+    name:
+      - gitlab-ee
+    update_cache: true
+    state: present
+  environment:
+    EXTERNAL_URL: "{{ gitlab_external_url }}"
+
+- name: (Redhat) Start and Enable gitlab.service
+  ansible.builtin.service:
+    name: gitlab
+    state: started
+    enabled: true
+...

@@ -1,0 +1,49 @@
+//
+// Do any local configuration here
+//
+
+include "/etc/bind/keys/{{ key_name }}.key";
+
+zone "{{ local_forward_zone }}" {
+    type primary;
+    file "/var/lib/bind/db.{{ local_forward_zone }}";
+
+    update-policy {
+        grant {{ key_name }}. zonesub ANY;
+    };
+
+    allow-transfer {
+        none;
+    };
+};
+
+zone "{{ local_reverse_zone }}.in-addr.arpa" {
+    type primary;
+    file "/var/lib/bind/db.{{ local_ip_zone }}";
+
+    update-policy {
+        grant {{ key_name }}. zonesub ANY;
+    };
+
+    allow-transfer {
+        none;
+    };
+};
+
+zone "{{ neigh_forward_zone }}" {
+    type forward;
+    forward only;
+
+    forwarders {
+        {{ neigh_dns }};
+    };
+};
+
+zone "{{ neigh_reverse_zone }}.in-addr.arpa" {
+    type forward;
+    forward only;
+
+    forwarders {
+        {{ neigh_dns }};
+    };
+};

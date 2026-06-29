@@ -1,0 +1,43 @@
+---
+# tasks file for openbao_server
+
+- name: "Installer dependencies for APT"
+  ansible.builtin.apt:
+    name:
+      - "curl"
+      - "gnupg"
+      - "apt-transport-https"
+    state: present
+    update_cache: true
+
+- name: Add debian openbao repo with key
+  ansible.builtin.deb822_repository:
+    name: openbao
+    types: deb
+    uris: https://pkgs.openbao.org/deb/
+    suites: stable
+    components:
+      - main
+    signed_by: "{{ openbao_install_gpg_key }}"
+
+- name: "Instal OpenBao App"
+  ansible.builtin.apt:
+    name: "openbao"
+    state: present
+    update_cache: true
+
+- name: "Apply bao.hcl template"
+  ansible.builtin.template:
+    src: "openbao.hcl.j2"
+    dest: "/etc/openbao/openbao.hcl"
+    owner: "openbao"
+    group: "openbao"
+    mode: "0640"
+  # notify: "Restart OpenBao"
+
+# - name: "Force activation of openbao"
+#   ansible.builtin.systemd:
+#     name: "openbao"
+#     state: started
+#     enabled: true
+#     daemon_reload: true

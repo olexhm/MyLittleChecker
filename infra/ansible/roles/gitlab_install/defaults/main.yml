@@ -1,0 +1,8 @@
+---
+# Defaults file for gitlab_install.
+# Values are normally supplied by infra/ansible/group_vars.
+#gitlab_external_url: 'http://gitlab.linux.lan:8904'
+#gitlab_ports:
+#  - '8904/tcp'
+#ssh_group: 'sshusers'
+...

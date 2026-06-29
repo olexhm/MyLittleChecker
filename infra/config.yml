@@ -1,0 +1,29 @@
+pve: olex@pve228
+inventory: inventory.test.ini
+known_hosts: ~/.ssh/known_hosts
+disk_storage: local-lvm
+
+# Keys must be the real Proxmox cluster node names:
+# check with: pvesh get /nodes
+nodes:
+  pve228: olex@pve228
+
+# Defaults used when a device does not override builder_node / host_node.
+default_builder_node: pve228
+default_host_node: pve228
+
+# Used for qemu migration when disks are on local storage.
+# The storage name should exist on the target node.
+default_migration_storage: local-lvm
+
+templates:
+  qemu-debian13: 9101
+  qemu-ubuntu24: 9102
+  qemu-rocky10: 9103
+  qemu-opensuse16: 9104
+  qemu-alpine32: 9105
+  lxc-debian13: 9201
+  lxc-ubuntu24: 9202
+  lxc-rocky10: 9203
+  lxc-opensuse16: 9204
+  lxc-alpine32: 9205

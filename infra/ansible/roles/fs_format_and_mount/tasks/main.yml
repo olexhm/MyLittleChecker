@@ -1,0 +1,41 @@
+---
+- name: (Debian) Import tasks
+  ansible.builtin.import_tasks:
+    file: debian.yml
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: (RedHat) Import tasks
+  ansible.builtin.import_tasks:
+    file: redhat.yml
+  when: ansible_facts['os_family'] == "RedHat"
+
+- name: (All) Create partition on new disk
+  community.general.parted:
+    device: "{{ disk_device }}"
+    label: gpt
+    number: 1
+    state: present
+
+- name: (All) Format the new partition
+  community.general.filesystem:
+    dev: "{{ part_device }}"
+    fstype: "{{ fs_type }}"
+    state: present
+    force: false
+
+- name: (All) Get the new partition UUID
+  ansible.builtin.command:
+    cmd: "blkid -s UUID -o value {{ part_device }}"
+  register: part_uuid
+
+- name: (All) Mount the new partition
+  ansible.posix.mount:
+    src: "UUID={{ part_uuid.stdout }}"
+    path: "{{ mount_point }}"
+    fstype: "{{ fs_type }}"
+    opts: 'defaults'
+    dump: '0'
+    passno: '2'
+    state: mounted
+    boot: true
+...

@@ -1,0 +1,5 @@
+---
+# Defaults file for os_common.
+# Values are normally supplied by infra/ansible/group_vars.
+#ssh_group: 'sshusers'
+...

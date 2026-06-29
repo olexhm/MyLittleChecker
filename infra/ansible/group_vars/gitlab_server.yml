@@ -1,0 +1,13 @@
+---
+gitlab_external_url: 'http://gitlab.linux.lan:8904'
+gitlab_ports:
+  - '8904/tcp'
+  - '22/tcp'
+  - '2904/tcp'
+ssh_custom_port: '2904'
+
+disk_device: '/dev/sda'
+part_device: '/dev/sda1'
+fs_type: 'ext4'
+mount_point: '/var/opt/gitlab'
+...

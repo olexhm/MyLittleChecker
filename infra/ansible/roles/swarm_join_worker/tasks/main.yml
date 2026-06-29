@@ -1,0 +1,9 @@
+---
+- name: Add "worker" to swarm
+  community.docker.docker_swarm:
+    state: join
+    advertise_addr: "{{ ansible_default_ipv4.address }}"
+    join_token: "{{ lookup('ansible.builtin.file', 'swarm/worker-token') }}"
+    remote_addrs:
+      - "{{ lookup('ansible.builtin.file', 'swarm/swarm-address') }}"
+...

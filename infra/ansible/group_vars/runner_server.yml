@@ -1,0 +1,6 @@
+---
+disk_device: '/dev/sdb'
+part_device: '/dev/sdb1'
+fs_type: 'ext4'
+mount_point: '/home/gitlab-runner'
+...

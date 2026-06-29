@@ -1,0 +1,38 @@
+---
+- name: (Debian) Include variables
+  ansible.builtin.include_vars:
+    file: debian.yml
+
+- name: (Debian) Install required packages
+  ansible.builtin.apt:
+    name:
+      - bash-completion
+      - htop
+      - wget
+      - curl
+      - lynx
+      - rsync
+      - unzip
+      - bzip2
+    state: present
+    update_cache: true
+
+#- name: (Debian) Modify '/etc/hosts'
+#  ansible.builtin.lineinfile:
+#    path: '/etc/hosts'
+#    regexp: '^127.0.1.1'
+#    line: "{{ ansible_host }}\t{{ inventory_hostname }}"
+
+- name: (Debian) Prepare 'debconf' for 'grub'
+  ansible.builtin.debconf:
+    name: grub-pc
+    question: grub-pc/install_devices
+    value: '/dev/sda'
+    vtype: multiselect
+
+- name: (Debian) Upgrade the system
+  ansible.builtin.apt:
+    upgrade: safe
+    autoremove: true
+    update-cache: true
+...

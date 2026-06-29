@@ -1,0 +1,14 @@
+---
+# Defaults file for ssl_create_cert.
+# Values are normally supplied by infra/ansible/group_vars.
+#web_service: 'apache2.service'
+#server_name: 'tff.linux.lan'
+#server_admin: 'admin@linux.lan'
+#country_name: 'BE'
+#state_or_province_name: 'Liege'
+#locality_name: 'Seraing'
+#organization_name: 'Technifutur'
+#organizational_unit_name: 'IT'
+#common_name: "{{ server_name }}"
+#email_address: "{{ server_admin }}"
+...

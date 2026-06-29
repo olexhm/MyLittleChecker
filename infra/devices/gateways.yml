@@ -1,0 +1,34 @@
+devices:
+  - type: qemu
+    id: 21101
+    name: mlc-dev-gateway1
+    pool: mlc-dev-cicd
+    template: qemu-debian13
+
+    builder_node: pve228
+    host_node: pve228
+    migration_storage: local-lvm
+
+    cores: 2
+    memory_mb: 1024
+    bridge: vmbr0
+    bridge2: vmbr10
+    ansible_user: ansible
+    ssh_port: 22
+
+  - type: qemu
+    id: 22101
+    name: mlc-dev-gateway2
+    pool: mlc-dev-deploy
+    template: qemu-debian13
+
+    builder_node: pve228
+    host_node: pve228
+    migration_storage: local-lvm
+
+    cores: 2
+    memory_mb: 1024
+    bridge: vmbr0
+    bridge2: vmbr20
+    ansible_user: ansible
+    ssh_port: 22

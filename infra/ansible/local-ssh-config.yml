@@ -1,0 +1,26 @@
+---
+- name: Modify local ~/.ssh/config from inventory
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  vars:
+    jump_host: 'srv208'
+    state: present
+  tasks:
+    - name: Add inventory hosts in ~/.ssh/config
+      ansible.builtin.blockinfile:
+        path: "{{ lookup('env', 'HOME') }}/.ssh/config"
+        insertafter: EOF
+        marker: "# {mark} {{ item }}"
+        block: |
+          HOST {{ item }}
+            HostName {{ hostvars[item].ansible_host }}
+            Port {{ hostvars[item].ansible_port }}
+            User {{ hostvars[item].ansible_user }}
+            ProxyJump {{ jump_host }}
+        state: "{{ state }}"
+      when: hostvars[item].ansible_host is defined
+      with_items: "{{ groups.all }}"
+...
+
+# ansible-playbook -i inventory.ini local-ssh-config.yml -K -e "state=absent"

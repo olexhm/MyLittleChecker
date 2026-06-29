@@ -1,0 +1,14 @@
+---
+- name: (Debian) Include variables
+  ansible.builtin.include_vars:
+    file: debian.yml
+
+- name: (Debian) Install required packages
+  ansible.builtin.apt:
+    name:
+      - firewalld
+      - python3-firewall
+    state: present
+    update_cache: true
+
+...

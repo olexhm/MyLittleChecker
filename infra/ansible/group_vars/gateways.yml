@@ -1,0 +1,8 @@
+---
+dns1: 10.2.0.1
+dns2: 10.2.0.2
+techni_gw: 10.2.51.254
+
+wan_interface: ens18
+lan_interface: ens19
+...

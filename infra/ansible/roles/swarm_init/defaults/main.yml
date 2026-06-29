@@ -1,0 +1,5 @@
+---
+# Values are normally supplied by infra/ansible/group_vars.
+#leader_hostname: 'manager1'
+#host_user: 'tux'
+...

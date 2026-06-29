@@ -1,0 +1,67 @@
+@if (message() !== null) {
+  <p
+    class="notice"
+    [class.notice-success]="messageKind() === 'success'"
+    [class.notice-danger]="messageKind() === 'danger'"
+  >
+    {{ message() }}
+  </p>
+}
+
+<section class="section-block">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Archive</p>
+      <h2>Historical specifications</h2>
+    </div>
+    <form
+      class="filters"
+      [formGroup]="archiveFilterForm"
+      (ngSubmit)="applyArchiveFilterAsync()"
+      novalidate
+    >
+      <input class="input" type="number" min="1" placeholder="RMSS ID" formControlName="rmssId" />
+      <input class="input" type="search" placeholder="Name" formControlName="name" />
+      <input class="input" type="search" placeholder="Supplier" formControlName="supplier" />
+      <button class="button button-secondary" type="submit" [disabled]="isBusy()">Filter</button>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Archive ID</th>
+          <th>Origin</th>
+          <th>Material</th>
+          <th>Checks</th>
+          <th>Version</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (specification of archivedSpecifications(); track specification.idGraveyard) {
+          <tr>
+            <td>{{ specification.idGraveyard }}</td>
+            <td>#{{ specification.originRMSSId }}</td>
+            <td>
+              <strong>{{ specification.name }}</strong>
+              <span>{{ specification.supplier }} / {{ specification.supplierPartCode }}</span>
+            </td>
+            <td>
+              <span class="tag" [class.tag-on]="specification.nir">NIR</span>
+              <span class="tag" [class.tag-on]="specification.idIon">Id ion</span>
+              <span class="tag" [class.tag-on]="specification.cfOtest"
+                >CFO {{ specification.maxCFO ?? 0 }}</span
+              >
+            </td>
+            <td>v{{ specification.vRMSS }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="empty-cell">No archived specifications found.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

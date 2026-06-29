@@ -1,0 +1,5 @@
+---
+- name: (Debian) Import tasks
+  ansible.builtin.import_tasks: debian.yml
+  when: ansible_facts['os_family'] == "Debian"
+...

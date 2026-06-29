@@ -1,0 +1,9 @@
+---
+- name: Add "manager" to swarm
+  community.docker.docker_swarm:
+    state: join
+    advertise_addr: "{{ lookup('ansible.builtin.file', 'swarm/swarm-address') }}"
+    join_token: "{{ lookup('ansible.builtin.file', 'swarm/manager-token') }}"
+    remote_addrs:
+      - "{{ lookup('ansible.builtin.file', 'swarm/swarm-address') }}"
+...

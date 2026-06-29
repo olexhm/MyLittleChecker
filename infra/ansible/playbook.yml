@@ -1,0 +1,199 @@
+---
+- name: OS Setup
+  hosts: all
+  become: true
+  tasks:
+    - name: Common OS specific tasks
+      ansible.builtin.include_role:
+        name: os_common
+
+- name: Firewalld install
+  hosts: cicd databases haproxy registry_server swarm watcher_server openbao_server
+  become: true
+  tasks:
+    - name: Firewalld OS Install
+      ansible.builtin.include_role:
+        name: firewalld_install
+
+    - name: Open SSH port with Firewalld
+      ansible.builtin.include_role:
+        name: firewalld_open_ports
+      vars:
+        ports_to_open: "{{ os_ports }}"
+
+- name: Custom gitlab port
+  hosts: gitlab_server
+  become: true
+  tasks:
+    - name: Configure SSH access for Gitlab
+      ansible.builtin.include_role:
+        name: ssh_custom_port
+  vars:
+    ansible_port: 22
+
+- name: Docker Swarm tasks
+  hosts: swarm
+  become: true
+  tasks:
+    - name: Install Docker Engine
+      ansible.builtin.include_role:
+        name: docker_install
+
+    - name: Open Swarm ports with Firewalld
+      ansible.builtin.include_role:
+        name: firewalld_open_ports
+      vars:
+        ports_to_open: "{{ swarm_ports }}"
+
+    - name: Configure access to "registry"
+      ansible.builtin.include_role:
+        name: docker_registry_insecure
+
+- name: Docker Watcher tasks
+  hosts: watcher_server
+  become: true
+  tasks:
+    - name: Install Docker Engine
+      ansible.builtin.include_role:
+        name: docker_install
+
+    - name: Open Watcher ports with Firewalld
+      ansible.builtin.include_role:
+        name: firewalld_open_ports
+      vars:
+        ports_to_open: "{{ watcher_ports }}"
+
+    - name: Configure access to "registry"
+      ansible.builtin.include_role:
+        name: docker_registry_insecure
+
+    - name: Initialize Swarm if inactive
+      community.docker.docker_swarm:
+        state: present
+
+- name: Setup Private Registry
+  hosts: registry_server
+  become: true
+  tasks:
+    - name: Format and mount registry partition
+      ansible.builtin.include_role:
+        name: fs_format_and_mount
+
+    - name: Install Docker Engine
+      ansible.builtin.include_role:
+        name: docker_install
+
+    - name: Install Docker Registry Container
+      ansible.builtin.include_role:
+        name: docker_registry_install
+
+    - name: Open Docker Registry Port
+      ansible.builtin.include_role:
+        name: firewalld_open_ports
+      vars:
+        ports_to_open: "{{ registry_ports }}"
+
+    - name: Add 'daemon.json' config
+      ansible.builtin.include_role:
+        name: docker_registry_insecure
+
+- name: Setup GitLab server and dependencies
+  hosts: gitlab_server
+  become: true
+  tasks:
+    - name: Install Docker Engine
+      ansible.builtin.include_role:
+        name: docker_install
+
+    - name: Install GitLab Server
+      ansible.builtin.include_role:
+        name: gitlab_install
+
+    - name: Open GitLab Ports
+      ansible.builtin.include_role:
+        name: firewalld_open_ports
+      vars:
+        ports_to_open: "{{ gitlab_ports }}"
+
+- name: Setup GitLab Runner service
+  hosts: runner_server
+  become: true
+  tasks:
+    - name: Install Docker Engine
+      ansible.builtin.include_role:
+        name: docker_install
+
+    - name: Install GitLab-Runner
+      ansible.builtin.include_role:
+        name: gitlab_runner_install
+
+    - name: Configure HTTP Connections to registry
+      ansible.builtin.include_role:
+        name: docker_registry_insecure
+
+    - name: Push Gitlab watchdog script
+      ansible.builtin.include_role:
+        name: gitlab_runner_watchdog
+
+- name: Init Swarm tasks
+  hosts: swarm_leader
+  become: true
+  tasks:
+    - name: Prepare Swarm
+      ansible.builtin.include_role:
+        name: swarm_init
+
+- name: Join into the Swarm (managers)
+  hosts: docker_manager
+  become: true
+  tasks:
+    - name: Swarm join manager
+      ansible.builtin.include_role:
+        name: swarm_join_manager
+
+- name: Join into the Swarm (workers)
+  hosts: docker_worker
+  become: true
+  tasks:
+    - name: Swarm join worker
+      ansible.builtin.include_role:
+        name: swarm_join_worker
+
+- name: Proxy Tasks
+  hosts: haproxy
+  become: true
+  tasks:
+    - name: Generate SSL certificate
+      ansible.builtin.include_role:
+        name: ssl_create_cert
+
+    - name: Install HAProxy and push config
+      ansible.builtin.include_role:
+        name: haproxy_setup
+
+    - name: Open HAProxy ports
+      ansible.builtin.include_role:
+        name: firewalld_open_ports
+      vars:
+        ports_to_open: "{{ haproxy_ports }}"
+
+    - name: Install Keepalived
+      ansible.builtin.include_role:
+        name: keepalived_install
+
+- name: Read runner public key
+  hosts: runner_server
+  become: true
+  tasks:
+    - name: Generate SSH Key
+      ansible.builtin.include_role:
+        name: gitlab_runner_keygen
+
+- name: Copy runner key to target machines
+  hosts: swarm gitlab_server registry_server watcher_server
+  become: true
+  tasks:
+    - name: Copy the Key
+      ansible.builtin.include_role:
+        name: gitlab_runner_push_keys
+...

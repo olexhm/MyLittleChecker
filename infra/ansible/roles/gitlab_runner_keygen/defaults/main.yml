@@ -1,0 +1,3 @@
+---
+# This role generates the runner SSH key and stores runner_public_key as a host fact.
+...

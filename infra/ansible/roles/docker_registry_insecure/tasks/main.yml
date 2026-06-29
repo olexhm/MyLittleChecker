@@ -1,0 +1,20 @@
+---
+- name: (Debian) Include variables
+  ansible.builtin.include_vars:
+    file: debian.yml
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: (Redhat) Include variables
+  ansible.builtin.include_vars:
+    file: redhat.yml
+  when: ansible_facts['os_family'] == "RedHat"
+
+- name: Template Docker 'daemon.json' file
+  ansible.builtin.template:
+    src: 'daemon.json.j2'
+    dest: '/etc/docker/daemon.json'
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart docker.service
+...

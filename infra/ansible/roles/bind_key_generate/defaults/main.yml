@@ -1,0 +1,5 @@
+---
+# Defaults file for bind_key_generate.
+# Values are normally supplied by infra/ansible/host_vars.
+#key_name: 'ddns-gw1'
+...

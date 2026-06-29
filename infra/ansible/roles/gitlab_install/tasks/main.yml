@@ -1,0 +1,27 @@
+---
+- name: (Debian) import tasks
+  ansible.builtin.import_tasks: debian.yml
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: (Redhat) import tasks
+  ansible.builtin.import_tasks: redhat.yml
+  when: ansible_facts['os_family'] == "RedHat"
+
+- name: Add 'ansible_port' in 'gitlab.rb'
+  ansible.builtin.lineinfile:
+    path: '/etc/gitlab/gitlab.rb'
+    state: present
+    regexp: '^.*gitlab_rails\[''gitlab_shell_ssh_port''\].*' # WARNING \[ and double ''
+    line: "gitlab_rails['gitlab_shell_ssh_port'] = {{ ansible_port }}"
+
+- name: Reload Gitlab config
+  ansible.builtin.command:
+    cmd: gitlab-ctl reconfigure
+
+- name: Add 'git' in the group 'ssh_group'
+  ansible.builtin.user:
+    name: 'git'
+    groups: "{{ ssh_group }}"
+    append: true
+    state: present
+...

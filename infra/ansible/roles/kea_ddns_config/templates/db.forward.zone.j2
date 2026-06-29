@@ -1,0 +1,12 @@
+$TTL 300
+@   IN SOA ns1.{{ local_forward_zone }}. hostmaster.{{ local_forward_zone }}. (
+        2026052801
+        300
+        120
+        604800
+        300 )
+
+    IN NS ns1.{{ local_forward_zone }}.
+
+ns1     IN A {{ fixed_address }}
+gateway IN A {{ gateway_address }}

@@ -1,0 +1,8 @@
+---
+# Defaults file for fs_format_and_mount.
+# Values are normally supplied by infra/ansible/group_vars.
+#disk_device: '/dev/sdb'
+#part_device: '/dev/sdb1'
+#fs_type: 'ext4'
+#mount_point: '/data'
+...

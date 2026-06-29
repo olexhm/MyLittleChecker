@@ -1,0 +1,105 @@
+---
+- name: Install required dependencies for PostgreSQL
+  ansible.builtin.apt:
+    name:
+      - curl
+      - ca-certificates
+      - gnupg
+      - python3-psycopg2
+      - acl
+    state: present
+    update_cache: true
+
+- name: Ensure pgdg directory exists
+  ansible.builtin.file:
+    path: /usr/share/postgresql-common/pgdg
+    state: directory
+    mode: '0755'
+
+- name: Download PostgreSQL APT repository key
+  ansible.builtin.get_url:
+    url: https://www.postgresql.org/media/keys/ACCC4CF8.asc
+    dest: /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+    mode: '0644'
+
+- name: Add PostgreSQL APT repository
+  ansible.builtin.apt_repository:
+    repo: "{{ postgresql_repo }}"
+    state: present
+    update_cache: true
+
+- name: Install PostgreSQL and extensions
+  ansible.builtin.apt:
+    name:
+      - "postgresql-{{ postgresql_version }}"
+      - "postgresql-{{ postgresql_version }}-cron"
+      - "postgresql-plpython3-{{ postgresql_version }}"
+    state: present
+
+- name: Pre-create Ansible remote tmp directory for postgres user
+  ansible.builtin.file:
+    path: /var/lib/postgresql/.ansible/tmp
+    state: directory
+    owner: postgres
+    group: postgres
+    mode: '0700'
+
+- name: Set PostgreSQL to listen on all interfaces
+  ansible.builtin.lineinfile:
+    path: "/etc/postgresql/{{ postgresql_version }}/main/postgresql.conf"
+    regexp: '^(#\s*)?listen_addresses\s*='
+    line: "listen_addresses = '*'"
+    state: present
+  notify: Restart postgresql
+
+- name: Configure pg_hba.conf to allow connection from Docker Swarm workers
+  community.postgresql.postgresql_pg_hba:
+    dest: "/etc/postgresql/{{ postgresql_version }}/main/pg_hba.conf"
+    contype: host
+    databases: "{{ database_name }}"
+    users: "{{ database_user }}"
+    address: 192.168.20.0/24
+    method: scram-sha-256
+    create: true
+  become: true
+  become_user: postgres
+
+- name: Ensure PostgreSQL service is running and enabled
+  ansible.builtin.service:
+    name: "postgresql"
+    state: started
+    enabled: true
+
+- name: Create a new database for the CMS
+  community.postgresql.postgresql_db:
+    name: "{{ database_name }}"
+    state: present
+    login_unix_socket: "{{ postgresql_socket }}"
+    login_user: "{{ postgresql_admin_user }}"
+    login_password: "{{ postgresql_admin_password }}"
+  become: true
+  become_user: postgres
+
+- name: Create a user for the database
+  community.postgresql.postgresql_user:
+    role_attr_flags: CREATEDB,SUPERUSER
+    name: "{{ database_user }}"
+    password: "{{ database_password }}"
+    login_unix_socket: "{{ postgresql_socket }}"
+    login_user: "{{ postgresql_admin_user }}"
+    state: present
+  become: true
+  become_user: postgres
+
+- name: Grant ALL privileges to the user on the CMS database
+  community.postgresql.postgresql_privs:
+    login_db: "{{ database_name }}"
+    role: "{{ database_user }}"
+    type: database
+    objs: "{{ database_name }}"
+    privs: ALL
+    login_unix_socket: "{{ postgresql_socket }}"
+    login_user: "{{ postgresql_admin_user }}"
+  become: true
+  become_user: postgres
+...

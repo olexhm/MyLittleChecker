@@ -1,0 +1,4 @@
+---
+# Defaults file for swarm_join_worker.
+# This role reads join data from generated files in the swarm directory.
+...

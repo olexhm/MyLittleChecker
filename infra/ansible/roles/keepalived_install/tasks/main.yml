@@ -1,0 +1,28 @@
+---
+# tasks file for keepalived_install
+- name: (Debian) import Debian tasks
+  ansible.builtin.import_tasks:
+    file: debian.yml
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: (RedHat) import RedHat tasks
+  ansible.builtin.import_tasks:
+    file: redhat.yml
+  when: ansible_facts['os_family'] == "RedHat"
+
+- name: Template 'keepalived.conf'
+  ansible.builtin.template:
+    src: 'keepalived.conf.j2'
+    dest: "{{ keepalived_conf }}"
+    owner: root
+    group: root
+    mode: '644'
+  notify: Restart-Enable Keepalived
+
+- name: Allow VRRP traffic for keepalived high availability
+  ansible.posix.firewalld:
+    rich_rule: 'rule family="ipv4" protocol value="vrrp" accept'
+    permanent: true
+    immediate: true
+    state: enabled
+...

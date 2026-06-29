@@ -1,0 +1,8 @@
+---
+# handlers file for skeleton
+- name: Restart SSH
+  ansible.builtin.service:
+    name: "{{ ssh_service }}"
+    state: restarted
+    enabled: true
+...

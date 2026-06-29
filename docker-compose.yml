@@ -1,0 +1,122 @@
+x-jwt-environment: &jwt-environment
+  Jwt__Issuer: MyLittleChecker
+  Jwt__Audience: MyLittleCheckerClient
+  Jwt__Key: super-secret-key-change-this-min-32b
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: authdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d authdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "55433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  business-postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: mlrmcheckerdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d mlrmcheckerdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "5434:5432"
+    volumes:
+      - business-pgdata:/var/lib/postgresql/data
+
+  auth-api:
+    build:
+      context: ./backend/auth-service
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *jwt-environment
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=authdb;Username=postgres;Password=postgres
+    ports:
+      - "18080:8080"
+
+  business-api:
+    build:
+      context: ./backend/business-service
+      dockerfile: Dockerfile
+      additional_contexts:
+        auth-service: ./backend/auth-service
+    depends_on:
+      business-postgres:
+        condition: service_healthy
+    environment:
+      <<: *jwt-environment
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: Host=business-postgres;Port=5432;Database=mlrmcheckerdb;Username=postgres;Password=postgres
+    ports:
+      - "8083:8080"
+
+  mlc-front:
+    build:
+      context: ./frontend/mlc-front
+      dockerfile: Dockerfile
+    depends_on:
+      - auth-api
+      - business-api
+    ports:
+      - "8082:80"
+
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+    ports:
+      - 9090:9090
+    restart: unless-stopped
+    volumes:
+      - ./prometheus:/etc/prometheus
+      - prom_data:/prometheus
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    ports:
+      - 3000:3000
+    restart: unless-stopped
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=grafana
+    volumes:
+      - ./grafana:/etc/grafana/provisioning/datasources
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter
+    environment:
+      DATA_SOURCE_NAME: "postgresql://postgres:postgres@postgres:5432/authdb?sslmode=disable"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  business-postgres-exporter:
+    image: prometheuscommunity/postgres-exporter
+    environment:
+      DATA_SOURCE_NAME: "postgresql://postgres:postgres@business-postgres:5432/mlrmcheckerdb?sslmode=disable"
+    depends_on:
+      business-postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  business-pgdata:
+  prom_data:
+  grafana_data:

@@ -1,0 +1,4 @@
+---
+admin_group: 'sudo'
+ssh_service: 'ssh.service'
+...

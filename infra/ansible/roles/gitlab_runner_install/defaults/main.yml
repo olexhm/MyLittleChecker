@@ -1,0 +1,4 @@
+---
+# Defaults file for gitlab_runner_install.
+# This role does not currently consume inventory-defined role variables.
+...

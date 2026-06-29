@@ -1,0 +1,21 @@
+---
+- name: (Redhat) Include variables
+  ansible.builtin.include_vars:
+    file: redhat.yml
+
+- name: (RedHat) Install EPEL repository
+  ansible.builtin.dnf:
+    name:
+      - epel-release
+    state: present
+    update_cache: true
+
+- name: (RedHat) Install necessary packages
+  ansible.builtin.dnf:
+    name:
+      - firewalld
+      - python3-firewall
+    state: present
+    update_cache: true
+
+...

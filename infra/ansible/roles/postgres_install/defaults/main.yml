@@ -1,0 +1,12 @@
+---
+# Defaults file for postgres_install.
+# Values are normally supplied by infra/ansible/host_vars.
+#database_name: 'buisness_logic'
+#database_user: 'tux'
+#database_password: 'replace-with-database-password'
+#postgresql_repo: 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt trixie-pgdg main'
+#postgresql_version: '17'
+#postgresql_admin_user: 'postgres'
+#postgresql_admin_password: 'replace-with-postgresql-admin-password'
+#postgresql_socket: '/var/run/postgresql'
+...

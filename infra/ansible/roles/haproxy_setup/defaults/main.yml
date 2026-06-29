@@ -1,0 +1,18 @@
+---
+# Defaults file for haproxy_setup.
+# Values are normally supplied by infra/ansible/group_vars.
+#server_name: 'tff.linux.lan'
+#http_port: '80'
+#https_port: '443'
+#haproxy_ports:
+#  - "{{ http_port }}/tcp"
+#  - "{{ https_port }}/tcp"
+#backend_name: 'tff'
+#balance_algorithm: 'roundrobin'
+#backend_servers:
+#  - 'docker_worker1'
+#  - 'docker_worker2'
+#http_backend_port: '30004'
+#cms_haproxy_lines:
+#  - '   # http-request set-header X-Forwarded-Proto https if {ssl_fc}'
+...

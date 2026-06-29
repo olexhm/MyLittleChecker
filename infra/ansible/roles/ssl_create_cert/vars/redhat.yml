@@ -1,0 +1,3 @@
+---
+ssl_path: '/etc/pki/tls'
+...

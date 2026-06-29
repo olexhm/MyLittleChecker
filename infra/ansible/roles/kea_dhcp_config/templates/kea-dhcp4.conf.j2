@@ -1,0 +1,67 @@
+{
+  "Dhcp4": {
+    "valid-lifetime": 2592000,
+    "renew-timer": 1296000,
+    "rebind-timer": 2268000,
+
+    "interfaces-config": {
+      "interfaces": [ "ens19" ]
+    },
+
+    "lease-database": {
+      "type": "memfile",
+      "persist": true,
+      "name": "/var/lib/kea/kea-leases4.csv"
+    },
+
+    "dhcp-ddns": {
+      "enable-updates": true,
+      "server-ip": "127.0.0.1",
+      "server-port": 53001,
+      "sender-ip": "127.0.0.1",
+      "sender-port": 0,
+      "max-queue-size": 1024,
+      "ncr-protocol": "UDP",
+      "ncr-format": "JSON"
+    },
+
+    "ddns-send-updates": true,
+    "ddns-override-no-update": true,
+    "ddns-override-client-update": true,
+    "ddns-replace-client-name": "when-not-present",
+    "ddns-generated-prefix": "host",
+    "ddns-qualifying-suffix": "{{ local_forward_zone }}.",
+    "ddns-update-on-renew": false,
+    "ddns-conflict-resolution-mode": "check-with-dhcid",
+    "hostname-char-set": "[^A-Za-z0-9.-]",
+    "hostname-char-replacement": "-",
+
+    "subnet4": [
+      {
+        "id": 1,
+        "subnet": "{{ lan_mask }}.0/24",
+
+        "pools": [
+          {
+            "pool": "{{ lan_mask }}.100 - {{ lan_mask }}.200"
+          }
+        ],
+
+        "option-data": [
+          {
+            "name": "routers",
+            "data": "{{ lan_mask }}.1"
+          },
+          {
+            "name": "domain-name-servers",
+            "data": "{{ lan_mask }}.1"
+          },
+          {
+            "name": "domain-name",
+            "data": "{{ local_forward_zone }}"
+          }
+        ]
+      }
+    ]
+  }
+}

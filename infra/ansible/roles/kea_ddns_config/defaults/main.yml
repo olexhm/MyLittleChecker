@@ -1,0 +1,16 @@
+---
+# Defaults file for kea_ddns_config.
+# Values are normally supplied by infra/ansible/host_vars.
+#wan_interface: 'ens18'
+#lan_interface: 'ens19'
+#key_name: 'ddns-gw1'
+#local_forward_zone: 'ci.mlc.tff'
+#local_ip_zone: '192.168.10'
+#local_reverse_zone: '10.168.192'
+#neigh_forward_zone: 'cd.mlc.tff'
+#neigh_reverse_zone: '20.168.192'
+#neigh_dns: '10.2.51.122'
+#fixed_address: '10.2.51.121'
+#gateway_address: '192.168.10.1'
+#secret_key: 'replace-with-generated-tsig-secret'
+...

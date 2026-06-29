@@ -1,0 +1,24 @@
+---
+lan_address: 192.168.10.1/24
+
+lan_mask: 192.168.10
+neigh_mask: 192.168.20
+
+fixed_address: 10.2.51.121
+techni_mask: 10.2.51.0
+
+gateway_address: 192.168.10.1
+neigh_dns: 10.2.51.122
+
+# DDNS
+key_name: 'ddns-gw1'
+
+local_forward_zone: 'ci.mlc.tff'
+local_ip_zone: '192.168.10'
+local_reverse_zone: '10.168.192'
+
+neigh_forward_zone: 'cd.mlc.tff'
+neigh_reverse_zone: '20.168.192'
+
+secret_key: "9671Eem5qWRlKCgYVYGXV5omTk9c/27ODayRWhM+pf4="
+...

@@ -1,0 +1,14 @@
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://mlc-dev-watcher.cd.mlc.tff:9090
+    isDefault: true
+
+# Grafana views
+# DB = 9628 or 14114
+# Traefik = 17346 or 11462
+# BackEnd = 19924
+# Ngnix = 17452

@@ -1,0 +1,35 @@
+---
+# tasks file
+- name: (Debian) import tasks
+  ansible.builtin.import_tasks: debian.yml
+  when: ansible_facts['os_family'] == "Debian"
+
+- name: (Redhat) import tasks
+  ansible.builtin.import_tasks: redhat.yml
+  when: ansible_facts['os_family'] == "RedHat"
+
+- name: Generate SSL private key
+  community.crypto.openssl_privatekey:
+    path: "{{ ssl_path }}/private/{{ server_name }}.key"
+    size: '4096'
+    state: present
+
+- name: Generate SSL CSR
+  community.crypto.openssl_csr:
+    path: "{{ ssl_path }}/{{ server_name }}.csr"
+    privatekey_path: "{{ ssl_path }}/private/{{ server_name }}.key"
+    country_name: "{{ country_name }}"
+    state_or_province_name: "{{ state_or_province_name }}"
+    locality_name: "{{ locality_name }}"
+    organization_name: "{{ organization_name }}"
+    organizational_unit_name: "{{ organizational_unit_name }}"
+    common_name: "{{ server_name }}"
+    email_address: "{{ server_admin }}"
+
+- name: Generate SSL CRT
+  community.crypto.x509_certificate:
+    path: "{{ ssl_path }}/certs/{{ server_name }}.crt"
+    privatekey_path: "{{ ssl_path }}/private/{{ server_name }}.key"
+    csr_path: "{{ ssl_path }}/{{ server_name }}.csr"
+    provider: 'selfsigned'
+...

@@ -1,0 +1,5 @@
+---
+# Defaults file for ssh_custom_port.
+# Values are normally supplied by infra/ansible/group_vars.
+#ssh_custom_port: '2904'
+...

@@ -1,0 +1,8 @@
+---
+# Defaults file for keepalived_install.
+# Values are normally supplied by infra/ansible/group_vars or host_vars.
+#keepalived_interface: 'bond0'
+#keepalived_state: 'MASTER'
+#keepalived_priority: '200'
+#floating_ip: '192.168.122.100'
+...

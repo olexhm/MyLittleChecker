@@ -1,0 +1,6 @@
+---
+# Defaults file for firewalld_open_ports.
+# Values are normally supplied by infra/ansible/group_vars or host_vars.
+#ports_to_open:
+#  - '22/tcp'
+...

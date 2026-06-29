@@ -1,0 +1,14 @@
+auto lo
+iface lo inet loopback
+
+allow-hotplug {{ wan_interface }}
+iface {{ wan_interface }} inet static
+      address {{ fixed_address }}/24
+      gateway {{ techni_gw }}
+      post-up ip route add {{ neigh_mask }}.0/24 via {{ neigh_dns }} dev ens18
+      post-down ip route del {{ neigh_mask }}.0/24 via {{ neigh_dns }} dev ens18
+      dns-nameservers {{ dns1 }} {{ dns2 }}
+
+allow-hotplug {{ lan_interface }}
+iface {{ lan_interface }} inet static
+    address {{ lan_address }}

@@ -1,0 +1,6 @@
+---
+# Defaults file for docker_registry_install.
+# Values are normally supplied by infra/ansible/group_vars.
+#registry_hostname: 'registry'
+#registry_port: '5000'
+...

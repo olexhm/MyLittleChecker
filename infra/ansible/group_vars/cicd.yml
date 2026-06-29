@@ -1,0 +1,7 @@
+---
+os_ports:
+  - "{{ ansible_port }}/tcp"
+ssh_user: "{{ ansible_user }}"
+ssh_group: 'sshusers'
+registry_port: '5000'
+...

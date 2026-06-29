@@ -1,0 +1,4 @@
+---
+stack_name: 'tff'
+stack_path: '/opt/docker-stack.yml'
+...

@@ -1,0 +1,21 @@
+---
+# defaults file for openbao_server
+
+# openbao_apt_keyring_dir: "/etc/apt/keyrings"
+# openbao_apt_keyring_file: "/etc/apt/keyrings/openbao.asc"
+# openbao_apt_repo_url: "https://apt.openbao.org/gpg"
+# openbao_apt_repository_string: "deb [signed-by=/etc/apt/keyrings/openbao.asc] https://apt.openbao.org {{ ansible_facts['distribution_release'] }} main"
+# openbao_apt_repo_filename: "openbao"
+
+# openbao_system_user: "openbao"
+# openbao_system_group: "openbao"
+# openbao_config_dir: "/etc/openbao"
+# openbao_config_file_path: "/etc/openbao/bao.hcl"
+# openbao_data_dir: "/var/lib/openbao/data"
+
+# openbao_listen_address: "ansible_facts['default_ipv4']['address']"
+# openbao_listen_port: 8200
+# openbao_disable_tls: true
+
+# openbao_raft_node_id: "{{ ansible_facts['hostname'] }}"
+...

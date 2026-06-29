@@ -1,0 +1,7 @@
+---
+- name: Add runner public key to ansible user
+  ansible.posix.authorized_key:
+    user: ansible
+    key: "{{ hostvars[groups['runner_server'][0]].runner_public_key }}"
+    state: present
+...

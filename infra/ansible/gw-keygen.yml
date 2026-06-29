@@ -1,0 +1,25 @@
+---
+- name: Gateway TSIG key generation
+  hosts: gateways
+  become: true
+  tasks:
+    - name: Configure network interfaces
+      ansible.builtin.include_role:
+        name: gw_iface_config
+
+    - name: Allow iptables traffic forwarding
+      ansible.builtin.include_role:
+        name: gw_iptables_config
+
+    - name: BIND 9 installation tasks
+      ansible.builtin.include_role:
+        name: bind_install
+
+    - name: Kea DHCP DDNS installation tasks
+      ansible.builtin.include_role:
+        name: kea_install
+
+    - name: Generate TSIG key for BIND
+      ansible.builtin.include_role:
+        name: bind_key_generate
+...

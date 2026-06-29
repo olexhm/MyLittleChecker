@@ -1,0 +1,50 @@
+---
+- name: Create BIND keys directory with correct permissions
+  ansible.builtin.file:
+    path: /etc/bind/keys
+    state: directory
+    owner: root
+    group: bind
+    mode: '0750'
+
+- name: Check if TSIG key already exists
+  ansible.builtin.stat:
+    path: "/etc/bind/keys/{{ key_name }}.key"
+  register: key_stat
+
+- name: Generate TSIG key if missing
+  ansible.builtin.command:
+    cmd: "tsig-keygen -a hmac-sha256 {{ key_name }}."
+  register: tsig_key
+  when: not key_stat.stat.exists
+
+- name: Write generated TSIG key file
+  ansible.builtin.copy:
+    content: "{{ tsig_key.stdout }}\n"
+    dest: "/etc/bind/keys/{{ key_name }}.key"
+    owner: root
+    group: bind
+    mode: '0640'
+  when: not key_stat.stat.exists
+
+- name: Extract TSIG secret from generated key
+  ansible.builtin.set_fact:
+    tsig_secret: >-
+      {{
+        tsig_key.stdout
+        | regex_search('secret "([^"]+)"', '\1')
+        | first
+      }}
+  when: not key_stat.stat.exists
+
+- name: Store generated TSIG secret in host_vars
+  become: false
+  delegate_to: localhost
+  ansible.builtin.lineinfile:
+    path: "{{ playbook_dir }}/host_vars/{{ inventory_hostname }}.yml"
+    regexp: '^secret_key:'
+    line: 'secret_key: "{{ tsig_secret }}"'
+    create: true
+    mode: '0640'
+  when: not key_stat.stat.exists
+...

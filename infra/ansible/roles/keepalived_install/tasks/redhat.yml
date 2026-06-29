@@ -1,0 +1,19 @@
+---
+- name: (RedHat) Include variables
+  ansible.builtin.include_vars:
+    file: redhat.yml
+
+- name: (RedHat) Install Keepalived
+  ansible.builtin.dnf:
+    name:
+      - keepalived
+    state: present
+    update_cache: true
+  notify: Restart-Enable Keepalived
+
+- name: (RedHat) Start-Enable Keepalived
+  ansible.builtin.service:
+    name: "{{ keepalived_service }}"
+    state: started
+    enabled: true
+...

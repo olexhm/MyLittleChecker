@@ -1,0 +1,42 @@
+---
+- name: Créer le dossier de configuration de firewalld
+  ansible.builtin.file:
+    path: /etc/firewalld/zones
+    state: directory
+    mode: '0750'
+
+- name: Pré-autoriser le port 2904
+  ansible.builtin.copy:
+    dest: /etc/firewalld/zones/public.xml
+    content: |
+      <?xml version="1.0" encoding="utf-8"?>
+      <zone>
+        <short>Public</short>
+        <description>Ouverture préventive port SSH personnalisé</description>
+        <service name="ssh"/>
+        <port port="{{ ssh_custom_port }}" protocol="tcp"/>
+      </zone>
+
+- name: Installation de firewalld
+  ansible.builtin.apt:
+    name: firewalld
+    state: present
+    update_cache: true
+
+- name: S'assurer que firewalld est démarré
+  ansible.builtin.systemd:
+    name: firewalld
+    state: started
+    enabled: true
+
+- name: Change 'custom_port' in 'sshd_config'
+  ansible.builtin.lineinfile:
+    path: '/etc/ssh/sshd_config'
+    insertafter: '^#Port 22'
+    line: "{{ item }}"
+    state: present
+  loop:
+  - "Port {{ ssh_custom_port }}"
+  - 'Port 22'
+  notify: Restart SSH
+...

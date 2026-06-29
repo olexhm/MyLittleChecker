@@ -1,0 +1,18 @@
+---
+- name: Gateway setup
+  hosts: gateways
+  become: true
+  tasks:
+    - name: Configure network interfaces
+      ansible.builtin.include_role:
+        name: gw_iface_config
+
+    - name: Common OS specific tasks
+      ansible.builtin.include_role:
+        name: os_common
+
+    - name: Restart networking
+      ansible.builtin.service:
+        name: networking.service
+        state: restarted
+...

@@ -1,0 +1,13 @@
+---
+# Defaults file for gw_iface_config.
+# Values are normally supplied by infra/ansible/group_vars or host_vars.
+#wan_interface: 'ens18'
+#lan_interface: 'ens19'
+#lan_address: '192.168.10.1/24'
+#fixed_address: '10.2.51.121'
+#techni_gw: '10.2.51.254'
+#neigh_mask: '192.168.20'
+#neigh_dns: '10.2.51.122'
+#dns1: '10.2.0.1'
+#dns2: '10.2.0.2'
+...

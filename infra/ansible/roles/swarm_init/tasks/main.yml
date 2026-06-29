@@ -1,0 +1,51 @@
+---
+- name: Initialize Swarm if inactive
+  community.docker.docker_swarm:
+    state: present
+
+- name: Store "worker token" remotely
+  ansible.builtin.shell:
+    cmd: >
+      docker swarm join-token worker
+      | grep 'docker swarm join'
+      | tr -s ' '
+      | cut -d' ' -f6
+      > worker-token
+
+- name: Store "manager token" remotely
+  ansible.builtin.shell:
+    cmd: >
+      docker swarm join-token manager
+      | grep 'docker swarm join'
+      | tr -s ' '
+      | cut -d' ' -f6
+      > manager-token
+
+- name: Store "swarm address" remotely
+  ansible.builtin.shell:
+    cmd: >
+      docker swarm join-token manager
+      | grep 'docker swarm join'
+      | tr -s ' '
+      | cut -d' ' -f7
+      > swarm-address
+
+- name: Copy Swarm files locally
+  ansible.builtin.fetch:
+    src: "/home/{{ ansible_user }}/{{ item }}"
+    dest: "swarm/{{ item }}"
+    flat: true
+  loop:
+    - manager-token
+    - worker-token
+    - swarm-address
+
+- name: Delete Swarm files remotely
+  ansible.builtin.file:
+    path: "/home/{{ ansible_user }}/{{ item }}"
+    state: absent
+  loop:
+    - manager-token
+    - worker-token
+    - swarm-address
+...

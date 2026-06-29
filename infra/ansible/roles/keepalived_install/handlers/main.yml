@@ -1,0 +1,8 @@
+---
+# handlers file for keepalived_install
+- name: Restart-Enable Keepalived
+  ansible.builtin.service:
+    name: "{{ keepalived_service }}"
+    state: restarted
+    enabled: true
+...

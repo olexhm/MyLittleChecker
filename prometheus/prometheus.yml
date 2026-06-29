@@ -1,0 +1,38 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: "prometheus"
+    static_configs:
+      - targets:
+          - "prometheus:9090"
+
+  - job_name: "auth-api"
+    static_configs:
+      - targets:
+          - "mlc-dev-manager1.cd.mlc.tff:18080"
+
+  - job_name: "business-api"
+    static_configs:
+      - targets:
+          - "mlc-dev-manager1.cd.mlc.tff:8083"
+
+  - job_name: "traefik"
+    static_configs:
+      - targets:
+          - "mlc-dev-manager1.cd.mlc.tff:8082"
+
+  - job_name: "auth-db-metrics"
+    static_configs:
+      - targets:
+          - "postgres-exporter:9187"
+
+  - job_name: "business-db-metrics"
+    static_configs:
+      - targets:
+          - "business-postgres-exporter:9187"
+
+  - job_name: "nginx-metrics"
+    static_configs:
+      - targets:
+          - "mlc-front-exporter:9113"
